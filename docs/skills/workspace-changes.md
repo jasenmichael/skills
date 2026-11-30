@@ -1,0 +1,65 @@
+# workspace-changes
+
+Specs, plans, tasks, ADRs and the backlog, all in `.agents/docs/`. It also sets the task line format that tells agents which skills each task uses.
+
+## Use it
+
+> Spec issue #42: dark mode.
+>
+> Plan the dark mode change.
+>
+> Record a decision: we're using SQLite for local storage.
+>
+> Add "export to CSV" to the backlog.
+>
+> Where are we on dark mode?
+>
+> Close out dark mode.
+
+It works with `spec-driven-development` and `planning-and-task-breakdown`: they bring the method, and this skill decides the files and the format.
+
+## A change
+
+```
+.agents/docs/changes/0042-dark-mode/
+  spec.md      what and why: summary, problem, goals, non-goals, R1…Rn, acceptance, design notes, impact on SPEC.md
+  plan.md      phases of tasks
+```
+
+`0042` is the GitHub issue number. Branch: `feat/0042-dark-mode`.
+
+## The task line
+
+```
+- [ ] T2 [ui] [a11y] Theme toggle in header (R2) — skills: shadcn-vue, better-ui, better-accessibility — review: interface-review — verify: mise run test — depends: T1
+```
+
+| Part | Meaning |
+|---|---|
+| `T2` | id; the commit ends with `(T2)` |
+| `[ui] [a11y]` | tags: `ui`, `a11y`, `copy`, `motion`, `api`, `security`, `perf`, `data`, `docs`, `infra` |
+| `skills:` | what to load while building: a method skill plus the tag's skills that fit |
+| `review:` | what to run before ticking |
+| `verify:` | the command that proves it works |
+| `depends:` | tasks that must be done first |
+
+[How the skills are chosen](../skill-routing.md)
+
+## Commands
+
+```sh
+node scripts/workspace/change.mjs new <slug> --issue <n> [--title "…"] [--type feat|fix|refactor|perf|docs|chore]
+node scripts/workspace/change.mjs new <slug> --local          # no GitHub issue
+node scripts/workspace/change.mjs list [--all]
+node scripts/workspace/change.mjs show <id>
+node scripts/workspace/change.mjs tasks <id> [--open]
+node scripts/workspace/change.mjs tick <id> <T#> [--undo]
+node scripts/workspace/change.mjs archive <id>
+node scripts/workspace/change.mjs adr "<title>" [--status Proposed]
+```
+
+`<id>` can be `42`, `0042`, `0042-dark-mode` or `dark-mode`. Templates come from `.agents/docs/templates/`, which you can edit.
+
+## Close-out
+
+In the PR's last task: SPEC.md is updated so it describes the product as it now is, the spec is marked Shipped, ADRs are marked Accepted, and the ROADMAP item is removed. Then the folder moves to `changes/archive/`.

@@ -1,0 +1,98 @@
+# Configuration: `.agents/workspace.json`
+
+One file configures the workspace. `scaffold.mjs config` writes it; after that, edit it by hand. A [JSON Schema](schema/workspace.schema.json) gives editors completion and validation through the `$schema` line.
+
+```json
+{
+  "$schema": "https://raw.githubusercontent.com/jasenmichael/skills/main/docs/schema/workspace.schema.json",
+  "project": {
+    "name": "acme",
+    "description": "Acme tracks inventory for small shops.",
+    "kind": "app",
+    "repo": "owner/acme",
+    "license": "MIT",
+    "author": "Owner",
+    "node": "packages",
+    "packages": [
+      { "name": "app", "path": "src/app", "stack": "nuxt" },
+      { "name": "cli", "path": "src/cli", "stack": "rust" }
+    ]
+  },
+  "version": { "strategy": "lockstep", "targets": ["src/app/package.json", "src/cli/Cargo.toml"] },
+  "git": { "main": "main", "merge": "squash", "sync": "merge", "taskBranches": false },
+  "changelog": { "conflicts": "union" },
+  "skills": {
+    "home": "~/.agents/skills",
+    "engine": "git",
+    "profiles": ["core", "ui", "vue"],
+    "sources": [
+      { "repo": "addyosmani/agent-skills", "profile": "core", "skills": ["interview-me", "spec-driven-development"] },
+      { "repo": "unovue/shadcn-vue", "profile": "vue", "skills": ["shadcn-vue"], "when": ["components.json", "src/*/components.json"] }
+    ]
+  },
+  "root": { "allow": [] }
+}
+```
+
+## `project`
+
+| Field | Meaning |
+|---|---|
+| `name` | kebab-case name; also used in templates |
+| `description` | one sentence; used in README, SPEC, AGENTS |
+| `kind` | `app`, `library`, `cli` or `service`; `service` turns on the `api` profile by default |
+| `repo` | `owner/name` on GitHub; used for links and changelog compare URLs |
+| `license`, `author` | for LICENSE (MIT is rendered; other licenses: add the file yourself) |
+| `node` | `none`, `packages` or `root`: whether node files may sit at the root ([layout](layout.md#node-at-the-root-or-not)) |
+| `packages[]` | `name`, `path` (always `src/<name>`), `stack` (`nuxt`, `vue-vite`, `react-vite`, `next`, `ts-library`, `node`, `rust`, `python`, `go`, `other`) |
+
+## `version`
+
+| Field | Meaning |
+|---|---|
+| `strategy` | `lockstep`: every package takes `VERSION` |
+| `targets` | manifests `version-sync.mjs` writes; globs with `*` inside one path segment (`src/*/package.json`). Supports `package.json`, `Cargo.toml` (`[package]` / `[workspace.package]`), `pyproject.toml` (`[project]` / `[tool.poetry]`) |
+
+## `git`
+
+| Field | Default | Meaning |
+|---|---|---|
+| `main` | `main` | default branch |
+| `merge` | `squash` | how PRs land; the PR title becomes the commit |
+| `sync` | `merge` | how branches catch up with main: `merge` (no force-push) or `rebase` |
+| `taskBranches` | `false` | `true` when several agents work one change in parallel: each task gets a branch and worktree off the change branch |
+
+## `changelog`
+
+| Field | Default | Meaning |
+|---|---|---|
+| `conflicts` | `union` | doctor expects `CHANGELOG.md merge=union` in `.gitattributes` |
+
+## `skills`
+
+| Field | Default | Meaning |
+|---|---|---|
+| `home` | `~/.agents/skills` | the per-machine store; `WORKSPACE_SKILLS_HOME` overrides it |
+| `engine` | `git` | `git`: clone, check out the locked commit, copy; `cli`: delegate to `npx skills add -g` (experimental) |
+| `profiles` | `["core"]` | which sources are active |
+| `sources[]` | from the catalog | see below |
+
+A source:
+
+| Field | Meaning |
+|---|---|
+| `repo` | GitHub `owner/name` |
+| `url` | any git remote, instead of `repo` |
+| `path` | a folder in this repo holding skills (linked relatively, never installed) |
+| `ref` | branch to follow (default: the remote's default branch) |
+| `skills` | list of names, or `"*"` for every public skill in the source |
+| `profile` | the profile that activates it; omit to make it always active |
+| `when` | globs; the source is active only if one matches (e.g. `components.json`) |
+
+`scaffold.mjs config` writes the sources of every profile in the catalog, so turning a profile on is a one-word edit.
+
+## `root`
+
+| Field | Meaning |
+|---|---|
+| `allow` | extra root entries doctor accepts. Add one only when a tool requires the file at the root, and say why in the PR |

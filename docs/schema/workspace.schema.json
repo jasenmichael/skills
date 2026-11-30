@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/jasenmichael/skills/main/docs/schema/workspace.schema.json",
+  "title": "Workspace configuration (.agents/workspace.json)",
+  "type": "object",
+  "required": ["project"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "project": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "kebab-case project name" },
+        "description": { "type": "string", "description": "One sentence: what it is and who it is for" },
+        "kind": { "enum": ["app", "library", "cli", "service"], "default": "app" },
+        "repo": { "type": ["string", "null"], "pattern": "^[^/\\s]+/[^/\\s]+$", "description": "GitHub owner/name" },
+        "license": { "type": "string", "default": "MIT" },
+        "author": { "type": "string" },
+        "node": {
+          "enum": ["none", "packages", "root"],
+          "default": "none",
+          "description": "root: every package is a node package and node files may sit at the repo root. packages: node packages alongside other languages, each self-contained. none: no node packages."
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "path", "stack"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+              "path": { "type": "string", "pattern": "^src/[a-z0-9-]+$" },
+              "stack": { "enum": ["nuxt", "vue-vite", "react-vite", "next", "ts-library", "node", "rust", "python", "go", "other"] }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "version": {
+      "type": "object",
+      "properties": {
+        "strategy": { "const": "lockstep", "default": "lockstep" },
+        "targets": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Manifests that receive VERSION. `*` matches within one path segment, e.g. src/*/package.json"
+        }
+      }
+    },
+    "git": {
+      "type": "object",
+      "properties": {
+        "main": { "type": "string", "default": "main" },
+        "merge": { "const": "squash", "default": "squash" },
+        "sync": { "enum": ["merge", "rebase"], "default": "merge" },
+        "taskBranches": { "type": "boolean", "default": false, "description": "One branch and worktree per task, for parallel agents" }
+      }
+    },
+    "changelog": {
+      "type": "object",
+      "properties": { "conflicts": { "enum": ["union", "manual"], "default": "union" } }
+    },
+    "skills": {
+      "type": "object",
+      "properties": {
+        "home": { "type": "string", "default": "~/.agents/skills" },
+        "engine": { "enum": ["git", "cli"], "default": "git" },
+        "profiles": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["core"],
+          "description": "Active profiles. Shipped: core, ui, react, vue, api, extras"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "repo": { "type": "string", "pattern": "^[^/\\s]+/[^/\\s]+$" },
+              "url": { "type": "string" },
+              "path": { "type": "string", "description": "Folder in this repo holding skills (linked relatively)" },
+              "ref": { "type": "string", "description": "Branch to follow" },
+              "profile": { "type": "string" },
+              "skills": {
+                "oneOf": [
+                  { "const": "*" },
+                  { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" } }
+                ]
+              },
+              "when": {
+                "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }],
+                "description": "Active only if one of these globs matches a file"
+              }
+            },
+            "anyOf": [{ "required": ["repo"] }, { "required": ["url"] }, { "required": ["path"] }]
+          }
+        }
+      }
+    },
+    "root": {
+      "type": "object",
+      "properties": {
+        "allow": { "type": "array", "items": { "type": "string" }, "description": "Extra root entries doctor accepts" }
+      }
+    }
+  }
+}
