@@ -11,7 +11,7 @@ Run the scripts from the project: `node scripts/workspace/change.mjs …` (this 
 
 ## Define: spec
 
-1. Make sure there is an issue (`gh issue create`, or the one the user named). Use `--local` only when there is no GitHub repo.
+1. Make sure there is an issue (`gh issue create`, or the one the user named). Use `--local` only when there is no GitHub repo, or no `gh` to create the issue and the user has none to name.
 2. `node scripts/workspace/change.mjs new <slug> --issue <n> --title "<Title>" [--type feat|fix|refactor|perf|docs|chore]`
 3. Write `spec.md` with `spec-driven-development` (and `interview-me` if the idea is still vague). Requirements are numbered (`R1`…) and testable, and **Impact on SPEC.md** says which sections of the root SPEC.md will change.
 4. Resolve **Open questions** with the user, then set `Status: Approved`. Do not plan an unapproved spec.

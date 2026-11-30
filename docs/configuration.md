@@ -66,15 +66,15 @@ One file configures the workspace. `scaffold.mjs config` writes it; after that, 
 
 | Field | Default | Meaning |
 |---|---|---|
-| `conflicts` | `union` | doctor expects `CHANGELOG.md merge=union` in `.gitattributes` |
+| `conflicts` | `union` | `union`: doctor expects `CHANGELOG.md merge=union` in `.gitattributes`; `manual`: no check |
 
 ## `skills`
 
 | Field | Default | Meaning |
 |---|---|---|
-| `home` | `~/.agents/skills` | the per-machine store; `WORKSPACE_SKILLS_HOME` overrides it |
+| `home` | `~/.agents/skills` | the per-machine store; `WORKSPACE_SKILLS_HOME` overrides it, and `--home` overrides both |
 | `engine` | `git` | `git`: clone, check out the locked commit, copy; `cli`: delegate to `npx skills add -g` (experimental) |
-| `profiles` | `["core"]` | which sources are active |
+| `profiles` | `["core"]` | which sources are active; `scaffold.mjs config` picks them from the stacks and kind unless you pass `--profiles` |
 | `sources[]` | from the catalog | see below |
 
 A source:
@@ -85,7 +85,7 @@ A source:
 | `url` | any git remote, instead of `repo` |
 | `path` | a folder in this repo holding skills (linked relatively, never installed) |
 | `ref` | branch to follow (default: the remote's default branch) |
-| `skills` | list of names, or `"*"` for every public skill in the source |
+| `skills` | list of names, or `"*"` (or omitted) for every public skill in the source |
 | `profile` | the profile that activates it; omit to make it always active |
 | `when` | globs; the source is active only if one matches (e.g. `components.json`) |
 

@@ -45,7 +45,7 @@ The task tags (`ui`, `api`, `security`…) map to skills through a routing table
 
 ```
 <repo>/
-  .agents/      workspace.json, skills/ (links), docs/ (changes, adrs, backlog, templates)
+  .agents/      workspace.json, skills.lock.json, skills/ (links), docs/ (changes, adrs, backlog, templates)
   .github/      CI, release, templates
   AGENTS.md     CLAUDE.md → @AGENTS.md
   README.md  SPEC.md  ROADMAP.md  CHANGELOG.md  VERSION  LICENSE  mise.toml
@@ -65,7 +65,9 @@ The root is allowlisted and checked in CI. [Full layout →](docs/layout.md)
 
 ## Requirements
 
-`git`, Node 20 or newer, [mise](https://mise.jdx.dev), and the [GitHub CLI](https://cli.github.com) for repo and PR steps. Works with any agent that reads `AGENTS.md` and Agent Skills: Claude Code, Codex, Cursor, Gemini CLI, Copilot, OpenCode and others.
+`git`, Node 20 or newer and [mise](https://mise.jdx.dev). The [GitHub CLI](https://cli.github.com) (`gh`) is optional: the skills use it only to act on GitHub (create the repo, issues, PRs, release runs). Without it, everything else still works, and you do the GitHub steps in the browser. [Details](docs/install.md#requirements)
+
+Works with any agent that reads `AGENTS.md` and Agent Skills: Claude Code, Codex, Cursor, Gemini CLI, Copilot, OpenCode and others.
 
 ## Tests
 

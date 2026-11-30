@@ -19,14 +19,14 @@ Only linked skills are visible to agents in the project, so a CLI project never 
 
 ## 2. AGENTS.md says which skill to use when
 
-`skills-sync.mjs routing --write` generates a block in AGENTS.md from the profiles that are actually linked. Agents read AGENTS.md at the start of every session, so it is always in context. It has three parts:
+`skills-sync.mjs routing --write` generates a block in AGENTS.md from the skills the active profiles want and the skills linked in `.agents/skills/`. It lists only those skills. Agents read AGENTS.md at the start of every session, so it is always in context. It has three parts:
 
 **Lifecycle:** which skills each phase uses and where its output goes.
 
 | Phase | Command | Skills | Output |
 |---|---|---|---|
 | Define | /spec | `interview-me`, `idea-refine`, `spec-driven-development`, `workspace-changes` | changes/…/spec.md |
-| Plan | /plan | `planning-and-task-breakdown` · `workspace-changes` | changes/…/plan.md |
+| Plan | /plan | `planning-and-task-breakdown` · paths/git: `workspace-changes` | changes/…/plan.md |
 | Build | /build | `incremental-implementation`, `test-driven-development`, `workspace-git` | commits, draft PR |
 | … | | | |
 

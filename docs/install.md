@@ -2,12 +2,24 @@
 
 ## Requirements
 
-| Tool | Why | Check |
+| Tool | Required | Why | Check |
+|---|---|---|---|
+| git | yes | everything, including installing skills | `git --version` |
+| Node.js 20+ | yes | the skills' scripts (no npm dependencies) and `npx skills` | `node --version` |
+| [mise](https://mise.jdx.dev/getting-started.html) | yes | pinned tools and the task contract in every project | `mise --version` |
+| [GitHub CLI](https://cli.github.com) | no | acting on GitHub (see below) | `gh auth status` |
+
+Scaffolding, the layout check, specs and plans, installing and linking skills, and version bumps run on Node and git alone. The skills use `gh` only for these steps:
+
+| Skill | Uses `gh` to | Without it |
 |---|---|---|
-| git | everything | `git --version` |
-| Node.js 20+ | the skills' scripts (no npm dependencies) and `npx skills` | `node --version` |
-| [mise](https://mise.jdx.dev/getting-started.html) | pinned tools and the task contract in every project | `mise --version` |
-| [GitHub CLI](https://cli.github.com) | creating repos, PRs, releases | `gh auth status` |
+| workspace-init | create the repo, push, set squash-only merges, create labels (the optional last step) | the project is created and committed locally; set up GitHub yourself |
+| workspace-changes | create the issue whose number becomes the change id | use an issue you made in the browser, or `change.mjs new <slug> --local` to number it locally |
+| workspace-git | find, open, update, mark ready and merge PRs; list open PRs to sync | branches, commits and `pr-body.mjs` still work; open and update the PR in the browser |
+| workspace-adopt | list open PRs that touch files it will move | the report has no open-PR list; check open PRs yourself |
+| workspace-release | start the release workflow, open the release PR, check the release | `release.mjs prepare` still cuts the changelog and bumps VERSION; push the branch and open the PR in the browser |
+
+workspace-git and the GitHub setup steps also use `jq` alongside `gh`.
 
 Package managers and toolchains for your stacks (pnpm, cargo, uv, go) come through mise once a project exists.
 
@@ -53,7 +65,7 @@ cd my-project
 mise run setup        # = node scripts/workspace/skills-sync.mjs sync
 ```
 
-On a fresh clone, run that once. It reinstalls at the commits recorded in `.agents/skills.lock.json`.
+On a fresh clone, run that once. It installs missing skills at the commits recorded in `.agents/skills.lock.json`, then links them.
 
 To install them globally without a project, for example to have `interview-me` before your first project:
 

@@ -95,7 +95,7 @@ git commit -m "chore: initialize workspace"
 
 ### 8. GitHub (ask first)
 
-Follow [references/github.md](references/github.md): create the repo, push, set squash-only merges with the PR title as the commit, create labels, and offer branch protection.
+Follow [references/github.md](references/github.md): create the repo, push, set squash-only merges with the PR title as the commit, create labels, and offer branch protection. Skip this step if the user declines or `gh` is not installed; the project is complete without it. Point them to references/github.md for doing it later.
 
 ### 9. Verify
 

@@ -12,7 +12,7 @@ Brings an existing repository to the [standard layout](../layout.md) and workflo
 
 ## Stage 1: the report (read-only)
 
-The skill runs doctor, inventories packages, build outputs, path references, agent files, versions, tooling and open PRs, then classifies every finding:
+The skill runs doctor, inventories packages, build outputs, path references, agent files, versions, tooling and open PRs, then classifies every finding. It lists open PRs with the GitHub CLI (`gh`); without it, that part of the report is empty and you check open PRs yourself.
 
 | Action | Meaning |
 |---|---|
