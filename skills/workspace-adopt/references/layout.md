@@ -35,7 +35,7 @@
 
 ## Root allowlist
 
-Always allowed: `.agents .claude .git .github .gitignore .gitattributes .editorconfig mise.toml .mise.toml mise.lock mise.local.toml AGENTS.md CLAUDE.md README.md SPEC.md ROADMAP.md CHANGELOG.md VERSION LICENSE LICENSE.md docs skills src tests scripts docker data build`
+Always allowed: `.agents .claude .git .github .gitignore .gitattributes .editorconfig mise.toml .mise.toml mise.lock mise.local.toml AGENTS.md CLAUDE.md README.md SPEC.md ROADMAP.md CHANGELOG.md VERSION LICENSE LICENSE.md docs skills src tests scripts docker data build` License files may also be split per license (`LICENSE-MIT`, `LICENSE-APACHE`, optionally `.md`/`.txt`), as dual-licensed Rust crates do.
 
 Also allowed when `project.node` is `"root"` (every package is a node package): `package.json pnpm-lock.yaml pnpm-workspace.yaml node_modules .npmrc .nvmrc .npmignore tsconfig.json tsconfig.base.json biome.json(c) eslint.config.* prettier config files vitest.config.* vitest.workspace.ts turbo.json dist`
 
