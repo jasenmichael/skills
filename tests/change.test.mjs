@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { git, read, scaffolded, script, write } from './helpers.mjs';
+
+test('change lifecycle: new, tasks, tick, list, adr, archive', () => {
+  const root = scaffolded();
+  const n = script('change.mjs', ['new', 'dark-mode', '--issue', '42', '--title', 'Dark mode', '--root', root, '--json']);
+  assert.equal(n.code, 0, n.stderr);
+  assert.equal(n.json.dir, '.agents/docs/changes/0042-dark-mode');
+  assert.equal(n.json.branch, 'feat/0042-dark-mode');
+  const spec = read(root, n.json.dir, 'spec.md');
+  assert.match(spec, /^# Dark mode/);
+  assert.match(spec, /Issue: #42/);
+  assert.match(spec, /Branch: `feat\/0042-dark-mode`/);
+
+  write(path.join(root, n.json.dir, 'plan.md'), '# Plan: Dark mode\n\n## Phase 1\n\n- [ ] T1 Tokens — skills: better-colors\n- [ ] T2 [ui] Toggle — review: interface-review\n');
+  const t = script('change.mjs', ['tasks', '42', '--open', '--root', root, '--json']);
+  assert.deepEqual(t.json.tasks.map((x) => x.id), ['T1', 'T2']);
+  const tick = script('change.mjs', ['tick', '0042', 't1', '--root', root, '--json']);
+  assert.deepEqual(tick.json.progress, { done: 1, total: 2 });
+  const list = script('change.mjs', ['list', '--root', root, '--json']);
+  assert.equal(list.json.changes[0].state, 'in-progress');
+  assert.equal(list.json.changes[0].branch, 'feat/0042-dark-mode');
+
+  const dup = script('change.mjs', ['new', 'other', '--issue', '42', '--root', root]);
+  assert.equal(dup.code, 2);
+  const noIssue = script('change.mjs', ['new', 'other', '--root', root]);
+  assert.equal(noIssue.code, 2, 'needs --issue or --local');
+  const local = script('change.mjs', ['new', 'Other Thing', '--local', '--root', root, '--json']);
+  assert.equal(local.json.id, '0043');
+
+  const adr = script('change.mjs', ['adr', 'Use SQLite', '--root', root, '--json']);
+  assert.equal(adr.json.file, '.agents/docs/adrs/0003-use-sqlite.md');
+  assert.match(read(root, adr.json.file), /^# 0003\. Use SQLite\n\n- Status: Proposed/);
+
+  git(root, 'add', '-A');
+  git(root, 'commit', '-qm', 'wip');
+  const ar = script('change.mjs', ['archive', 'dark-mode', '--root', root, '--json']);
+  assert.equal(ar.json.git, true);
+  assert.ok(fs.existsSync(path.join(root, '.agents/docs/changes/archive/0042-dark-mode/spec.md')));
+  const all = script('change.mjs', ['list', '--all', '--root', root, '--json']);
+  assert.equal(all.json.changes.find((c) => c.id === '0042').state, 'shipped');
+  assert.equal(script('doctor.mjs', ['--root', root, '--json']).json.counts.error, 0);
+});
+
+test('pr-body: summary from spec, changelog delta vs base, tasks, reviews, closes', () => {
+  const root = scaffolded();
+  git(root, 'add', '-A');
+  git(root, 'commit', '-qm', 'init');
+  git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git(root, 'switch', '-qc', 'feat/0007-export');
+  script('change.mjs', ['new', 'export', '--issue', '7', '--title', 'Export to CSV', '--root', root]);
+  const dir = path.join(root, '.agents/docs/changes/0007-export');
+  write(path.join(dir, 'spec.md'), read(dir, 'spec.md').replace(/<!-- Two or three sentences[^>]*-->/, 'People can export any table as CSV.'));
+  write(path.join(dir, 'plan.md'), '# Plan\n\n## Phase 1\n\n- [x] T1 Export endpoint [api] — skills: api-and-interface-design\n- [ ] T2 [ui] Export button — review: interface-review\n');
+  write(path.join(root, 'CHANGELOG.md'), read(root, 'CHANGELOG.md').replace('### Added\n\n', '### Added\n\n- Export tables as CSV.\n'));
+  const r = script('pr-body.mjs', ['--root', root, '--json']);
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(r.json.change, '0007-export');
+  assert.equal(r.json.title, 'feat: export to CSV');
+  assert.match(r.json.body, /## Summary\n\nPeople can export any table as CSV\./);
+  assert.match(r.json.body, /\*\*Added\*\*\n- Export tables as CSV\.\n/);
+  assert.doesNotMatch(r.json.body, /- Project workspace/, 'only lines new on this branch');
+  assert.match(r.json.body, /## Tasks \(1\/2\)/);
+  assert.match(r.json.body, /- \[ \] `interface-review` run \(T2\)/);
+  assert.match(r.json.body, /Closes #7/);
+});
