@@ -41,7 +41,7 @@ The PR steps use the GitHub CLI (`gh`) and `jq`. Without `gh`, everything up to 
 - **Changelog:** only the lines this branch added under `[Unreleased]`, grouped by section.
 - **Tasks:** the plan's checkboxes, by phase, with progress.
 - **Verification:** a checklist of every `review:` skill in the plan, with the tasks that need it.
-- `Closes #<issue>`.
+- `Closes #<issue>`, only when the spec names a GitHub issue (`Issue: #42`). Changes made with `--local` get none.
 
 ## Conventions
 

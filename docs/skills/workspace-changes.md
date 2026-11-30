@@ -55,12 +55,12 @@ node scripts/workspace/change.mjs new <slug> --local          # no GitHub issue:
 node scripts/workspace/change.mjs list [--all]
 node scripts/workspace/change.mjs show <id>
 node scripts/workspace/change.mjs tasks <id> [--open]
-node scripts/workspace/change.mjs tick <id> <T#> [--undo]
-node scripts/workspace/change.mjs archive <id>
+node scripts/workspace/change.mjs tick <id> <T#> [--undo] [--dry-run]
+node scripts/workspace/change.mjs archive <id> [--dry-run]
 node scripts/workspace/change.mjs adr "<title>" [--status Proposed]
 ```
 
-`<id>` can be `42`, `0042`, `0042-dark-mode` or `dark-mode`. All commands take `--root` and `--json`; `new` and `adr` also take `--dry-run`. Templates come from `.agents/docs/templates/`, which you can edit; if one is missing, the copy shipped with the script is used.
+`<id>` can be `42`, `0042`, `0042-dark-mode` or `dark-mode`. All commands take `--root` and `--json`. The ones that write (`new`, `tick`, `archive`, `adr`) also take `--dry-run`: they print what they would do and change nothing. Templates come from `.agents/docs/templates/`, which you can edit; if one is missing, the copy shipped with the script is used.
 
 ## Close-out
 

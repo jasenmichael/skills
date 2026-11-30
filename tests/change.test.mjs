@@ -67,3 +67,43 @@ test('pr-body: summary from spec, changelog delta vs base, tasks, reviews, close
   assert.match(r.json.body, /- \[ \] `interface-review` run \(T2\)/);
   assert.match(r.json.body, /Closes #7/);
 });
+
+test('tick and archive honor --dry-run: report, write nothing', () => {
+  const root = scaffolded();
+  const n = script('change.mjs', ['new', 'dark-mode', '--issue', '42', '--root', root, '--json']);
+  const planFile = path.join(root, n.json.dir, 'plan.md');
+  write(planFile, '# Plan\n\n## Phase 1\n\n- [ ] T1 Tokens\n- [ ] T2 Toggle\n');
+  const before = read(planFile);
+
+  const tick = script('change.mjs', ['tick', '42', 'T1', '--dry-run', '--root', root, '--json']);
+  assert.equal(tick.code, 0, tick.stderr);
+  assert.equal(tick.json.dryRun, true);
+  assert.deepEqual(tick.json.progress, { done: 1, total: 2 }, 'reports the result it would have');
+  assert.deepEqual(tick.json.ops.map((o) => o.op), ['update']);
+  assert.equal(read(planFile), before, 'plan.md unchanged');
+  assert.match(script('change.mjs', ['tick', '42', 'T1', '--dry-run', '--root', root]).stdout, /^\[dry run\] T1 done/);
+
+  git(root, 'add', '-A');
+  git(root, 'commit', '-qm', 'wip');
+  const ar = script('change.mjs', ['archive', '42', '--dry-run', '--root', root, '--json']);
+  assert.equal(ar.code, 0, ar.stderr);
+  assert.deepEqual([ar.json.dryRun, ar.json.git, ar.json.to], [true, true, '.agents/docs/changes/archive/0042-dark-mode']);
+  assert.ok(fs.existsSync(path.join(root, n.json.dir, 'spec.md')), 'change folder not moved');
+  assert.ok(!fs.existsSync(path.join(root, '.agents/docs/changes/archive/0042-dark-mode')));
+  assert.equal(git(root, 'status', '--porcelain'), '', 'nothing staged or changed');
+  assert.match(script('change.mjs', ['archive', '42', '--dry-run', '--root', root]).stdout, /^\[dry run\] Would move/);
+});
+
+test('pr-body: no "Closes #" for a --local change', () => {
+  const root = scaffolded();
+  git(root, 'add', '-A');
+  git(root, 'commit', '-qm', 'init');
+  git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  const n = script('change.mjs', ['new', 'export', '--local', '--root', root, '--json']);
+  assert.equal(n.json.id, '0001');
+  git(root, 'switch', '-qc', n.json.branch);
+  const r = script('pr-body.mjs', ['--root', root, '--json']);
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(r.json.change, '0001-export');
+  assert.doesNotMatch(r.json.body, /Closes #/);
+});

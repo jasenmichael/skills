@@ -6,8 +6,8 @@
 //   node change.mjs list [--all]                          in-flight changes (with --all, archived too)
 //   node change.mjs show <id>                             spec/plan paths, branch, task progress
 //   node change.mjs tasks <id> [--open]                   parsed plan tasks (tags, skills, review)
-//   node change.mjs tick <id> <T#> [--undo]               check (or uncheck) a task in plan.md
-//   node change.mjs archive <id>                          move a shipped change to changes/archive/
+//   node change.mjs tick <id> <T#> [--undo] [--dry-run]   check (or uncheck) a task in plan.md
+//   node change.mjs archive <id> [--dry-run]              move a shipped change to changes/archive/
 //   node change.mjs adr "<title>" [--status Proposed]     create the next ADR
 //
 // <id> may be 42, 0042, 0042-dark-mode or dark-mode. Templates come from .agents/docs/templates/
@@ -49,8 +49,9 @@ export function listChanges(root, { all = false } = {}) {
       const title = (/^#\s+(.+)$/m.exec(spec || planText || '')?.[1] || m[2]).replace(/^(Spec|Plan):\s*/i, '');
       const done = tasks.filter((t) => t.done).length;
       const branch = /^[-*\s]*Branch:\s*`?([^`\s]+)`?/mi.exec(spec || '')?.[1] || /Branch:\s*`?([^`\s·]+)`?/i.exec(planText || '')?.[1] || null;
+      const issue = Number(/Issue:\s*#(\d+)/i.exec(spec || planText || '')?.[1]) || null;
       const state = archived ? 'shipped' : !planText ? 'specified' : done === 0 ? 'planned' : done < tasks.length ? 'in-progress' : 'built';
-      out.push({ id: m[1], slug: m[2], dir: path.relative(root, full), title, state, archived, branch, tasks: { done, total: tasks.length } });
+      out.push({ id: m[1], slug: m[2], dir: path.relative(root, full), title, state, archived, branch, issue, tasks: { done, total: tasks.length } });
     }
   };
   scan(changesDir(root), false);
@@ -102,25 +103,30 @@ export function newAdr(root, title, { status = 'Proposed', dryRun = false } = {}
   return { number: num, file: path.relative(root, file), ops: plan.ops };
 }
 
-export function tick(root, ref, taskId, { undo = false } = {}) {
+export function tick(root, ref, taskId, { undo = false, dryRun = false } = {}) {
   const c = resolveChange(root, ref);
   const file = path.join(root, c.dir, 'plan.md');
   const text = readText(file);
   if (text === null) throw new UserError(`${c.dir} has no plan.md`);
-  fs.writeFileSync(file, setTaskDone(text, String(taskId).toUpperCase(), !undo));
-  const tasks = parsePlan(fs.readFileSync(file, 'utf8'));
-  return { change: `${c.id}-${c.slug}`, task: String(taskId).toUpperCase(), done: !undo, progress: { done: tasks.filter((t) => t.done).length, total: tasks.length } };
+  const next = setTaskDone(text, String(taskId).toUpperCase(), !undo);
+  const plan = new Plan(root, { dryRun });
+  plan.write(file, next, { overwrite: true });
+  const tasks = parsePlan(next);
+  return { change: `${c.id}-${c.slug}`, task: String(taskId).toUpperCase(), done: !undo, dryRun, ops: plan.ops, progress: { done: tasks.filter((t) => t.done).length, total: tasks.length } };
 }
 
-export function archive(root, ref) {
+export function archive(root, ref, { dryRun = false } = {}) {
   const c = resolveChange(root, ref);
   const from = path.join(root, c.dir);
   const to = path.join(changesDir(root), 'archive', path.basename(c.dir));
-  fs.mkdirSync(path.dirname(to), { recursive: true });
+  if (fs.existsSync(to)) throw new UserError(`${path.relative(root, to)} already exists`);
   const tracked = isGitRepo(root) && git(root, ['ls-files', '--error-unmatch', c.dir], { allowFail: true }) !== null;
-  if (tracked) git(root, ['mv', c.dir, path.relative(root, to)]);
-  else fs.renameSync(from, to);
-  return { from: c.dir, to: path.relative(root, to), git: tracked };
+  if (!dryRun) {
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    if (tracked) git(root, ['mv', c.dir, path.relative(root, to)]);
+    else fs.renameSync(from, to);
+  }
+  return { from: c.dir, to: path.relative(root, to), git: tracked, dryRun };
 }
 
 export async function cli(argv) {
@@ -152,13 +158,13 @@ export async function cli(argv) {
     }
     case 'tick': {
       if (!a2) throw new UserError('Usage: change.mjs tick <id> <T#>');
-      const r = tick(root, a1, a2, { undo: args.undo });
-      emit(args, r, (d) => `${d.task} ${d.done ? 'done' : 'reopened'} · ${d.progress.done}/${d.progress.total} in ${d.change}`);
+      const r = tick(root, a1, a2, { undo: args.undo, dryRun: args['dry-run'] });
+      emit(args, r, (d) => `${d.dryRun ? '[dry run] ' : ''}${d.task} ${d.done ? 'done' : 'reopened'} · ${d.progress.done}/${d.progress.total} in ${d.change}`);
       return 0;
     }
     case 'archive': {
-      const r = archive(root, a1);
-      emit(args, r, (d) => `Moved ${d.from} → ${d.to}${d.git ? ' (git mv)' : ''}`);
+      const r = archive(root, a1, { dryRun: args['dry-run'] });
+      emit(args, r, (d) => `${d.dryRun ? '[dry run] Would move' : 'Moved'} ${d.from} → ${d.to}${d.git ? ' (git mv)' : ''}`);
       return 0;
     }
     case 'adr': {
