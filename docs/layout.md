@@ -52,6 +52,8 @@ AGENTS.md CLAUDE.md README.md SPEC.md ROADMAP.md CHANGELOG.md VERSION LICENSE LI
 docs skills src tests scripts docker data build
 ```
 
+License files may also be `LICENSE.txt` or split per license (`LICENSE-MIT`, `LICENSE-APACHE`, optionally with `.md`/`.txt`), as dual-licensed Rust crates do. Doctor accepts any of these as the root license.
+
 When `project.node` is `"root"` (every package is a node package), also: `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `node_modules`, `.npmrc`, `.nvmrc`, `.npmignore`, `tsconfig.json`, `tsconfig.base.json`, Biome, ESLint and Prettier configs, Vitest configs, `turbo.json`, `dist`.
 
 Anything else needs an entry in `root.allow`. Git-ignored files (`.env`, editor folders) are not checked. `mise run doctor` enforces this locally and in CI.

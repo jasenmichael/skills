@@ -72,6 +72,23 @@ test('doctor ignores git-ignored root entries and honors root.allow', () => {
   assert.equal(r.json.findings.filter((f) => f.id === 'root.unexpected').length, 0, JSON.stringify(r.json.findings));
 });
 
+test('doctor accepts per-license files (LICENSE-MIT, LICENSE-APACHE) as the root license', () => {
+  const root = scaffolded();
+  fs.rmSync(path.join(root, 'LICENSE'), { force: true });
+  let r = script('doctor.mjs', ['--root', root, '--json']);
+  assert.ok(r.json.findings.some((f) => f.id === 'file.license'), 'no license file: warns');
+  write(path.join(root, 'LICENSE-MIT'), 'MIT\n');
+  write(path.join(root, 'LICENSE-APACHE'), 'Apache-2.0\n');
+  r = script('doctor.mjs', ['--root', root, '--json']);
+  const ids = r.json.findings.map((f) => `${f.id}:${f.message.split(' ')[0]}`);
+  assert.ok(!ids.includes('file.license:No'), JSON.stringify(r.json.findings));
+  assert.ok(!ids.some((i) => i.startsWith('root.unexpected:LICENSE')), 'allowed at the root without root.allow');
+  // Not a license file: still flagged.
+  write(path.join(root, 'LICENSE-notes extra'), 'x\n');
+  r = script('doctor.mjs', ['--root', root, '--json']);
+  assert.ok(r.json.findings.some((f) => f.id === 'root.unexpected' && f.message.startsWith('LICENSE-notes extra')));
+});
+
 test('doctor reports version drift between VERSION and manifests', () => {
   const root = scaffolded({ packages: ['lib:ts-library'] });
   write(path.join(root, 'src', 'lib', 'package.json'), JSON.stringify({ name: 'lib', version: '9.9.9' }, null, 2));
