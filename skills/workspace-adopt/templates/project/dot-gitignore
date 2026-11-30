@@ -1,0 +1,21 @@
+# Build output and local data (see AGENTS.md → Layout)
+/build/
+/data/
+
+# Dependencies and caches
+node_modules/
+.pnpm-store/
+target/
+__pycache__/
+.venv/
+.cache/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local overrides and OS noise
+mise.local.toml
+*.log
+.DS_Store
