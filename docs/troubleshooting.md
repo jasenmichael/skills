@@ -2,19 +2,25 @@
 
 ## Doctor findings
 
-Run `mise run doctor` (or `node scripts/workspace/doctor.mjs --json`). Every finding has an id and a fix.
+Run `mise run doctor` (or `node scripts/workspace/doctor.mjs --json`). Every finding has an id and a severity (error, warning or note); most also print a fix. Doctor exits 1 on errors, and on warnings too with `--strict`. The common findings:
 
 | Id | Meaning | Fix |
 |---|---|---|
+| `config.missing` | No `.agents/workspace.json` | `scaffold.mjs config` (workspace-init) or workspace-adopt |
+| `file.missing`, `dir.missing` | A required file or folder is missing | `scaffold.mjs apply` (it only creates what is missing) |
 | `root.unexpected` | A file at the root that is not allowed | Move it (Docker → `docker/`, docs → `docs/`, tool configs → `src/<pkg>/`), or add it to `root.allow` |
 | `root.unexpected` for a node file | Node files at the root while `project.node` is not `root` | Move into `src/<pkg>/`, or set `project.node` to `root` if every package is node |
 | `claude.import` | CLAUDE.md does not import AGENTS.md | Make it the single line `@AGENTS.md`; move its content into AGENTS.md |
 | `claude.skills` | `.claude/skills` missing or not a link | `ln -s ../.agents/skills .claude/skills` (or `mise run setup`) |
+| `agents.routing` | AGENTS.md has no skill routing block | `skills-sync.mjs routing --write` (or `mise run setup`) |
 | `skills.unlinked` | Wanted skills are not linked | `mise run setup`. Normal on a fresh clone |
+| `skills.broken` | A link in `.agents/skills/` points nowhere | `mise run setup` |
 | `skills.unmanaged` | A link to a path outside the repo is committed | `git rm --cached .agents/skills/<name>`, then `mise run setup` |
 | `skills.internal` | A committed dev skill would be offered to users | Add `metadata:` / `internal: true` to its SKILL.md frontmatter |
 | `version.drift` | A manifest's version differs from VERSION | `mise run version:sync` |
 | `changelog.unreleased` | No `## [Unreleased]` | Add it under the intro |
+| `changelog.date` | A release heading has no date | Use `## [1.2.0] - YYYY-MM-DD` |
+| `gitignore` | `.gitignore` does not ignore `/build/` and `/data/` | Add both lines |
 | `gitattributes.union` | Changelog merges will conflict | Add `CHANGELOG.md merge=union` to `.gitattributes` |
 
 ## Skills

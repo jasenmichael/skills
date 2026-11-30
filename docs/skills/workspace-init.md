@@ -14,27 +14,27 @@ Run it in an empty folder (an empty `git init` is fine). For a folder that alrea
 
 ## What happens
 
-1. **Preflight**: checks git, Node 20+, mise, gh, and each stack's toolchain; lists everything missing at once.
+1. **Preflight**: checks git, Node 20+, mise and, after the interview, each stack's toolchain; lists everything missing at once. It also checks `gh auth status`, which only the GitHub step needs.
 2. **Interview**: up to eight questions (name, description, kind, packages, license, GitHub repo, extra profiles, Docker), one at a time. You confirm one summary.
 3. **Scaffold**: writes `.agents/workspace.json`, then every missing file from the templates; never overwrites.
 4. **Packages**: runs each package's official generator into `src/<name>/` and points its build at `build/<name>/`; pins tools with `mise use --pin`; installs dependencies; syncs versions.
 5. **Skills**: installs and links the skills for the chosen profiles; writes the routing table into AGENTS.md.
 6. **Docs**: seeds SPEC.md and ROADMAP.md from the interview.
 7. **Commit**: `chore: initialize workspace`.
-8. **GitHub** (asks first): creates the repo, pushes, sets squash-only merges with the PR title as the commit, creates labels, offers branch protection.
-9. **Verify**: doctor has no errors, `mise run ci` passes, and the first CI run is green.
+8. **GitHub** (optional, asks first, needs `gh`): creates the repo, pushes, sets squash-only merges with the PR title as the commit, creates labels, offers branch protection. Without `gh`, the project is complete locally; do these steps yourself ([github.md](../../skills/workspace-init/references/github.md)).
+9. **Verify**: doctor has no errors, `mise run ci` passes, and, if it was pushed, the first CI run is green.
 
 ## Scripts
 
-Run from the skill's `scripts/` folder until the project has its own `scripts/workspace/`.
+`S` is the skill's `scripts/` folder. Run these from the project folder (or pass `--root <dir>`); the project gets its own copies in `scripts/workspace/` on `apply`. Each command takes `--json`.
 
 ```sh
-node scaffold.mjs stacks                     # list stacks
-node scaffold.mjs config --name acme --description "…" --kind app \
-  --package app:nuxt --package cli:rust --license MIT --author "Me" --repo me/acme \
-  [--profiles core,ui,vue] [--node auto|none|packages|root] [--force]
-node scaffold.mjs apply [--dry-run] [--only root,agents,github,docs,scripts,mise] [--force]
-node scaffold.mjs vendor                     # refresh scripts/workspace/ only
+node S/scaffold.mjs stacks                     # list stacks
+node S/scaffold.mjs config --name acme --description "…" --kind app \
+    --package app:nuxt --package cli:rust --license MIT --author "Me" --repo me/acme \
+    [--profiles core,ui,vue] [--node auto|none|packages|root] [--force] [--dry-run]
+node S/scaffold.mjs apply [--dry-run] [--only root,agents,github,docs,scripts,mise] [--force]
+node S/scaffold.mjs vendor                     # refresh scripts/workspace/ only
 ```
 
 `config` derives what it can: `node` mode (root only if every package is node), profiles (`ui` + `vue`/`react` for UI stacks, `api` for services), and version targets (each package's manifest).
@@ -45,7 +45,7 @@ node scaffold.mjs vendor                     # refresh scripts/workspace/ only
 
 ## Generated files
 
-Root: `AGENTS.md`, `CLAUDE.md`, `README.md`, `SPEC.md`, `ROADMAP.md`, `CHANGELOG.md`, `VERSION` (0.0.0), `LICENSE`, `.gitignore`, `.gitattributes`, `.editorconfig`, `mise.toml`, plus `package.json` and `pnpm-workspace.yaml` in node-root mode.
+Root: `AGENTS.md`, `CLAUDE.md`, `README.md`, `SPEC.md`, `ROADMAP.md`, `CHANGELOG.md`, `VERSION` (0.0.0), `LICENSE` (MIT only), `.gitignore`, `.gitattributes`, `.editorconfig`, `mise.toml`, plus `package.json` and `pnpm-workspace.yaml` in node-root mode.
 
 `.agents/`: `workspace.json`, `skills/.gitignore`, `docs/backlog.md`, `docs/adrs/0001-record-architecture-decisions.md`, `docs/adrs/0002-workspace-layout-and-workflow.md`, `docs/templates/{spec,plan,adr}.md`, `docs/changes/archive/`.
 

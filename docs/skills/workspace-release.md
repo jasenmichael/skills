@@ -47,6 +47,8 @@ node scripts/workspace/version-sync.mjs [--check]
 gh workflow run release.yml -f bump=auto
 ```
 
+`release.mjs` and `version-sync.mjs` need only Node. The GitHub CLI (`gh`) is used to start the release workflow, open the release PR from a local `prepare`, and check the release (`gh release view v<next>`). Without it, run `prepare` locally, push the branch, and open the PR in the browser. Merging the release PR still tags and releases through the workflow.
+
 ## Publishing
 
 Add a `publish` task to `mise.toml`; the release workflow runs it after tagging. Put tokens in repository secrets and add them to the publish step's `env:` in `.github/workflows/release.yml`.

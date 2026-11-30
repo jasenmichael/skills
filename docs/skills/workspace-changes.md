@@ -26,7 +26,9 @@ It works with `spec-driven-development` and `planning-and-task-breakdown`: they 
   plan.md      phases of tasks
 ```
 
-`0042` is the GitHub issue number. Branch: `feat/0042-dark-mode`.
+`0042` is the GitHub issue number, zero-padded. With `--local`, it is the next free number instead. Branch: `feat/0042-dark-mode` (the prefix is the change's `--type`).
+
+The skill creates the issue with the GitHub CLI (`gh issue create`) or uses one you name. Without `gh`, create the issue in the browser, or use `--local`.
 
 ## The task line
 
@@ -48,8 +50,8 @@ It works with `spec-driven-development` and `planning-and-task-breakdown`: they 
 ## Commands
 
 ```sh
-node scripts/workspace/change.mjs new <slug> --issue <n> [--title "…"] [--type feat|fix|refactor|perf|docs|chore]
-node scripts/workspace/change.mjs new <slug> --local          # no GitHub issue
+node scripts/workspace/change.mjs new <slug> --issue <n> [--title "…"] [--type feat|fix|chore|docs|refactor|perf|test|build|ci]
+node scripts/workspace/change.mjs new <slug> --local          # no GitHub issue: next free number
 node scripts/workspace/change.mjs list [--all]
 node scripts/workspace/change.mjs show <id>
 node scripts/workspace/change.mjs tasks <id> [--open]
@@ -58,8 +60,8 @@ node scripts/workspace/change.mjs archive <id>
 node scripts/workspace/change.mjs adr "<title>" [--status Proposed]
 ```
 
-`<id>` can be `42`, `0042`, `0042-dark-mode` or `dark-mode`. Templates come from `.agents/docs/templates/`, which you can edit.
+`<id>` can be `42`, `0042`, `0042-dark-mode` or `dark-mode`. All commands take `--root` and `--json`; `new` and `adr` also take `--dry-run`. Templates come from `.agents/docs/templates/`, which you can edit; if one is missing, the copy shipped with the script is used.
 
 ## Close-out
 
-In the PR's last task: SPEC.md is updated so it describes the product as it now is, the spec is marked Shipped, ADRs are marked Accepted, and the ROADMAP item is removed. Then the folder moves to `changes/archive/`.
+In the PR's last task: SPEC.md is updated so it describes the product as it now is, the spec is marked Shipped, ADRs are marked Accepted, and the ROADMAP item is removed. Then `change.mjs archive` moves the folder to `changes/archive/` (with `git mv` when it is tracked), in the same commit or right after merge.
