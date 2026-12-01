@@ -2,7 +2,7 @@
 
 Updated: 2026-12-01
 Branch: feat/0004-always-on-workspace-docs
-PR: pending open
+PR: #5 (https://github.com/jasenmichael/skills/pull/5)
 
 ## Now
 - Open task: all tasks ticked; open PR
