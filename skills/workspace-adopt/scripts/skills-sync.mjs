@@ -291,8 +291,11 @@ export function renderRouting(root, config, catalog) {
 
   const phaseRows = (catalog.phases || []).map((ph) => {
     const skills = Object.entries(catalog.skills || {}).filter(([n, s]) => s.phase === ph.id && has(n)).map(([n]) => n);
+    const pathSkills = [];
+    if (has('workspace-continue')) pathSkills.push('workspace-continue');
     const ws = { define: 'workspace-changes', plan: 'workspace-changes', build: 'workspace-git', verify: null, review: 'workspace-git', ship: 'workspace-release' }[ph.id];
-    const own = ws && has(ws) && !skills.includes(ws) ? ` · paths/git: \`${ws}\`` : '';
+    if (ws && has(ws) && !pathSkills.includes(ws)) pathSkills.push(ws);
+    const own = pathSkills.length ? ` · paths/git: ${pathSkills.map((n) => `\`${n}\``).join(', ')}` : '';
     return `| ${ph.label} | ${ph.command} | ${code(skills) || '—'}${own} | ${ph.output} |`;
   });
 

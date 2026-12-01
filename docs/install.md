@@ -88,7 +88,7 @@ Inside a project, ask the agent to *"check for skill updates"*: workspace-skills
 ## Uninstall
 
 ```sh
-npx skills remove -g workspace-init workspace-adopt workspace-skills workspace-changes workspace-git workspace-release
+npx skills remove -g workspace-init workspace-adopt workspace-skills workspace-changes workspace-continue workspace-git workspace-release
 ```
 
 Projects keep working: their `scripts/workspace/` copies do not depend on the installed skills.

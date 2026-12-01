@@ -14,6 +14,12 @@ test('change lifecycle: new, tasks, tick, list, adr, archive', () => {
   assert.match(spec, /^# Dark mode/);
   assert.match(spec, /Issue: #42/);
   assert.match(spec, /Branch: `feat\/0042-dark-mode`/);
+  const status = read(root, n.json.dir, 'status.md');
+  assert.match(status, /^# Status/);
+  assert.match(status, /Branch: `feat\/0042-dark-mode`/);
+  const show = script('change.mjs', ['show', '42', '--root', root, '--json']);
+  assert.equal(show.json.statusPresent, true);
+  assert.equal(show.json.status, '.agents/docs/changes/0042-dark-mode/status.md');
 
   write(path.join(root, n.json.dir, 'plan.md'), '# Plan: Dark mode\n\n## Phase 1\n\n- [ ] T1 Tokens — skills: better-colors\n- [ ] T2 [ui] Toggle — review: interface-review\n');
   const t = script('change.mjs', ['tasks', '42', '--open', '--root', root, '--json']);

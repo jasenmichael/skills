@@ -1,6 +1,6 @@
 # workspace-changes
 
-Specs, plans, tasks, ADRs and the backlog, all in `.agents/docs/`. It also sets the task line format that tells agents which skills each task uses.
+Specs, plans, tasks, session status, ADRs and the backlog, all in `.agents/docs/`. It also sets the task line format that tells agents which skills each task uses.
 
 ## Use it
 
@@ -24,6 +24,7 @@ It works with `spec-driven-development` and `planning-and-task-breakdown`: they 
 .agents/docs/changes/0042-dark-mode/
   spec.md      what and why: summary, problem, goals, non-goals, R1…Rn, acceptance, design notes, impact on SPEC.md
   plan.md      phases of tasks
+  status.md    handoff for the next agent (workspace-continue rewrites this every session)
 ```
 
 `0042` is the GitHub issue number, zero-padded. With `--local`, it is the next free number instead. Branch: `feat/0042-dark-mode` (the prefix is the change's `--type`).
@@ -64,4 +65,4 @@ node scripts/workspace/change.mjs adr "<title>" [--status Proposed]
 
 ## Close-out
 
-In the PR's last task: SPEC.md is updated so it describes the product as it now is, the spec is marked Shipped, ADRs are marked Accepted, and the ROADMAP item is removed. Then `change.mjs archive` moves the folder to `changes/archive/` (with `git mv` when it is tracked), in the same commit or right after merge.
+In the PR's last task: SPEC.md and human docs under `docs/` match the product today, the spec is marked Shipped, ADRs are marked Accepted, the ROADMAP item is removed, and `status.md` records what shipped. Then `change.mjs archive` moves the folder to `changes/archive/` (with `git mv` when it is tracked), in the same commit or right after merge.

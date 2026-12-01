@@ -1,12 +1,14 @@
 # workspace-git
 
-How work reaches `main`: a branch and draft PR per change, one commit per task with its changelog line, PRs that stay current, hotfixes, and syncing open PRs.
+How work reaches `main`: a branch and draft PR per change, one commit per task with its changelog line, PRs that stay current, hotfixes, and syncing open PRs. Pair with [workspace-continue](workspace-continue.md) so `status.md` stays accurate.
 
 ## Use it
 
 > Build the dark mode change.
 >
 > Continue with the next task.
+>
+> Just fix it / ship it / merge it.   ← still: open or resume a change (or hotfix); no dump commits
 >
 > Hotfix: login fails when the token is empty.
 >

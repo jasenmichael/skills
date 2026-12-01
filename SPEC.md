@@ -10,7 +10,7 @@ A collection of agent skills, installed with `npx skills add jasenmichael/skills
 
 - **A developer starting a project** wants a repo that is ready for agents and people on the first commit, without assembling conventions by hand.
 - **A developer with existing repos** wants to bring them to the same standard without breaking them, and to see the full cost before anything changes.
-- **A coding agent** needs clear answers to four questions: where does this file go, how do I branch and commit, which skills apply to this task, and when is a task done.
+- **A coding agent** needs clear answers to five questions: where does this file go, how do I branch and commit, which skills apply to this task, when is a task done, and how does the next agent continue without the chat.
 
 ## The layout the skills produce
 
@@ -39,12 +39,17 @@ A collection of agent skills, installed with `npx skills add jasenmichael/skills
 
 ### workspace-changes
 
-- Behavior: one folder per change in `.agents/docs/changes/<issue>-<slug>/` with `spec.md` and `plan.md`. Tasks are plan checkboxes in a fixed line format that carries tags, `skills:`, `review:`, `verify:` and `depends:`. ADRs go in `.agents/docs/adrs/`, ideas in `.agents/docs/backlog.md`.
-- Rule: a shipped spec is merged into the project's SPEC.md and its folder is archived.
+- Behavior: one folder per change in `.agents/docs/changes/<issue>-<slug>/` with `spec.md`, `plan.md` and `status.md`. Tasks are plan checkboxes in a fixed line format that carries tags, `skills:`, `review:`, `verify:` and `depends:`. ADRs go in `.agents/docs/adrs/`, ideas in `.agents/docs/backlog.md`.
+- Rule: a shipped spec is merged into the project's SPEC.md, human docs are updated, and the folder is archived.
+
+### workspace-continue
+
+- Behavior: every agent session on a workspace repo starts by reading the active change's `status.md` and ends by rewriting it (what works, what is next, what not to redo). Claiming done, ready, merge or release without an accurate `status.md` is a failure.
+- Rule: chat is not the handoff; the change folder is. Product work without a change folder is not allowed (hotfixes excepted).
 
 ### workspace-git
 
-- Behavior: a branch and draft PR per change; one Conventional Commit per task, with its changelog line in the same commit; PR title and body regenerated from the spec, plan and changelog; hotfix branches from main; every open PR synced after main moves.
+- Behavior: a branch and draft PR per change; one Conventional Commit per task, with its changelog line in the same commit; PR title and body regenerated from the spec, plan and changelog; hotfix branches from main; every open PR synced after main moves. "Just fix/ship it" still goes through a change (or hotfix), not a dump commit.
 - Rule: squash merges; the PR title becomes the commit on main. Never rewrite main or force-push someone else's branch.
 
 ### workspace-release
@@ -54,8 +59,9 @@ A collection of agent skills, installed with `npx skills add jasenmichael/skills
 ## Skill routing
 
 - Profiles (`core`, `ui`, `react`, `vue`, `api`, `extras`) decide which skills a project links.
-- AGENTS.md carries a generated table: phase → skills, task tag → skills to load and reviews to run, plus precedence rules for overlapping skills.
+- AGENTS.md carries a generated table: phase → skills, task tag → skills to load and reviews to run, plus precedence rules for overlapping skills. Every phase lists `workspace-continue` when it is installed.
 - Each plan task names its skills and reviews; agents building the task follow the task line.
+- Precedence puts `workspace-continue` and other `workspace-*` ahead of method skills when paths, handoff or shipping claims conflict.
 - The collection works with addyosmani/agent-skills (method), jakubkrehel/skills (interface quality) and shadcn/ui or shadcn-vue (components). It routes to them; it does not replace them.
 
 ## Constraints
