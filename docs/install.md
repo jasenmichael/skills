@@ -85,6 +85,15 @@ npx skills update -g          # the collection itself
 
 Inside a project, ask the agent to *"check for skill updates"*: workspace-skills shows which skills changed upstream before anything is updated. [More](skills/workspace-skills.md#update)
 
+**After you reinstall or update the collection globally**, each project must still pick up links, lock, and the AGENTS.md Always-on / routing block:
+
+```sh
+cd my-project
+mise run setup                # skills-sync sync: install/link + rewrite routing
+```
+
+If the lock already matches the store and you only need links + routing: `node scripts/workspace/skills-sync.mjs link && node scripts/workspace/skills-sync.mjs routing --write`. Commit `.agents/skills.lock.json` and AGENTS.md when they change.
+
 ## Uninstall
 
 ```sh

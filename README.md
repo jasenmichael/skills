@@ -18,7 +18,7 @@ Then tell your agent *"start a new project"* or *"adopt this repo"*.
 | [workspace-adopt](docs/skills/workspace-adopt.md) | Migrate an existing repo: a full report first, changes only after you approve |
 | [workspace-skills](docs/skills/workspace-skills.md) | Install, update and link the skills a project uses, pinned per project |
 | [workspace-changes](docs/skills/workspace-changes.md) | Specs, plans, tasks, ADRs and backlog, in one predictable place |
-| [workspace-continue](docs/skills/workspace-continue.md) | Session start/end: `status.md` so the next agent can continue without the chat |
+| [workspace-continue](docs/skills/workspace-continue.md) | Always-on: `status.md` every task step so the next agent can continue without the chat |
 | [workspace-git](docs/skills/workspace-git.md) | Task commits, a PR that stays current, hotfixes, syncing open PRs |
 | [workspace-release](docs/skills/workspace-release.md) | One `VERSION`, a changelog-driven bump, tag and publish on merge |
 
@@ -34,7 +34,7 @@ They work with the skills you already use: [addyosmani/agent-skills](https://git
                 skills:       changelog                                 release
 ```
 
-Every plan task names the skills to load and the reviews to run, for example:
+AGENTS.md Always-on makes workspace skills mandatory every task step (with docs kept current). Every plan task also names method/UI skills and reviews, for example:
 
 ```
 - [ ] T3 [ui] Theme toggle in header — skills: shadcn-vue, better-ui, better-accessibility — review: interface-review

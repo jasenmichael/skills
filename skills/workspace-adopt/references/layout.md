@@ -7,7 +7,7 @@
     skills.lock.json        commit each skill source was linked at (committed)
     skills/                 development skills: git-ignored links + committed internal skills
     docs/
-      changes/<id>-<slug>/  spec.md, plan.md for each change in flight (<id> = issue number)
+      changes/<id>-<slug>/  spec.md, plan.md, status.md for each change (<id> = issue number)
       changes/archive/      shipped changes
       adrs/NNNN-title.md    architecture decisions
       templates/            spec.md, plan.md, adr.md (project-owned, editable)

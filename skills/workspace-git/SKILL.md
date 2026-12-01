@@ -1,13 +1,13 @@
 ---
 name: workspace-git
-description: Git and pull request workflow for workspace repos. Covers starting or resuming work on a change's branch and draft PR, implementing plan tasks one commit each with a matching changelog line, keeping the PR title and body current, hotfixes from main, and syncing every open PR after main moves. Use when implementing or continuing a task from a plan, committing, opening or updating a PR, doing an urgent fix, after a merge to main, or when the user says just fix it, do everything, ship it, or merge on a workspace repo. Open or resume a change first; never dump commits outside a plan task. Pair with workspace-continue so status.md stays accurate for the next agent. Replaces generic git-workflow guidance for these repos.
+description: Git and pull request workflow for workspace repos. Covers starting or resuming work on a change's branch and draft PR, implementing plan tasks one commit each with a matching changelog line, keeping the PR title and body current, hotfixes from main, and syncing every open PR after main moves. Always-on with workspace-continue for every build/verify/review task step — refresh status.md and docs in the same step as the commit. Use when implementing or continuing a task from a plan, committing, opening or updating a PR, doing an urgent fix, after a merge to main, or when the user says just fix it, do everything, ship it, or merge on a workspace repo. Open or resume a change first; never dump commits outside a plan task. Replaces generic git-workflow guidance for these repos.
 ---
 
 # workspace-git
 
 Settings come from `.agents/workspace.json` → `git` (defaults: `main`, squash merges, sync by merge, no task branches). Scripts are in `scripts/workspace/`.
 
-Before the first commit of a session: load `workspace-continue`, read the change's `status.md`, and confirm the open plan task. After each pushed task and before you stop: rewrite `status.md`.
+**Always on** for build/verify/review steps: load `workspace-continue` (and `workspace-changes` for paths) with this skill. Before the first commit of a session: read the change's `status.md` and confirm the open plan task. After **every** task step that changes the tree or plan — and before you stop — rewrite `status.md` and keep CHANGELOG / PR body current.
 
 ## Rules
 
@@ -41,10 +41,10 @@ git fetch --prune origin
 ## Do a task
 
 1. Pick it: `node scripts/workspace/change.mjs tasks <id> --open`. Take the first open task whose `depends` are done.
-2. Load the skills on the task's `skills:` line. For a `[ui]` task, that means the component library's skill for components and the `better-*` skills for each concern.
+2. Load Always-on workspace skills (`workspace-continue`, `workspace-changes`, this skill) **plus** the skills on the task's `skills:` line. For a `[ui]` task, that means the component library's skill for components and the `better-*` skills for each concern.
 3. Implement it. Run its `verify:` command and the project's tests (`mise run test`).
 4. Run the skills on its `review:` line and fix what they find.
-5. Add the changelog line if it is user-facing.
+5. Add the changelog line if it is user-facing. Keep **Impact on SPEC.md** honest; human docs wait for Close-out / `[docs]` unless this task is that work.
 6. Tick it: `node scripts/workspace/change.mjs tick <id> T3`.
 7. Commit everything as one commit and push:
 

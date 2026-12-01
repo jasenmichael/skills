@@ -35,11 +35,15 @@ Run `mise run doctor` (or `node scripts/workspace/doctor.mjs --json`). Every fin
 
 ## Continuity
 
-**Next agent re-asks what we were doing**: the previous session did not rewrite `status.md`. Open the change folder, fill Now / Next / Do not redo ([workspace-continue](skills/workspace-continue.md)), then continue from the open plan task.
+**Next agent re-asks what we were doing**: the previous session did not rewrite `status.md`. Open the change folder, fill Now / Next / Do not redo ([workspace-continue](skills/workspace-continue.md)), then continue from the open plan task. Always-on means every task step should have refreshed it.
+
+**Agent skipped workspace skills mid-task**: AGENTS.md Always-on was ignored. Reload `workspace-continue` / `workspace-changes` / `workspace-git`, update `status.md` and any lagging plan/CHANGELOG/SPEC docs, then continue.
 
 **Agent dumped a huge commit with no change folder**: stop. `change.mjs new` (or resume an existing change), split work into plan tasks, and keep commits one-task-each ([workspace-git](skills/workspace-git.md)).
 
 **Claimed ready but docs/SPEC lag**: Close-out was skipped. Finish the `[docs]` Close-out task before merge.
+
+**Updated jasenmichael/skills globally but this project still has old routing**: run `mise run setup` in the project (see [Install → Update](install.md#update)).
 
 ## Git and PRs
 

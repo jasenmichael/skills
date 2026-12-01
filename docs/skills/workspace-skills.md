@@ -53,6 +53,8 @@ The agent runs `check`, shows which skills changed in each source, summarizes th
 
 Because the store is shared, an update moves every project on the machine; other projects show drift in `status` until their lock is refreshed with `link`.
 
+After a **global** `npx skills add` / `update -g`, still run `mise run setup` **inside each project** so `.agents/skills` links, the lock, and the AGENTS.md Always-on / routing block match the new collection.
+
 ## Project-only skills
 
 Commit them as real folders in `.agents/skills/<name>/` with `metadata: { internal: true }` in the frontmatter. Skills for *users* of the project go in `skills/` at the root.

@@ -24,8 +24,10 @@ It works with `spec-driven-development` and `planning-and-task-breakdown`: they 
 .agents/docs/changes/0042-dark-mode/
   spec.md      what and why: summary, problem, goals, non-goals, R1…Rn, acceptance, design notes, impact on SPEC.md
   plan.md      phases of tasks
-  status.md    handoff for the next agent (workspace-continue rewrites this every session)
+  status.md    handoff for the next agent (workspace-continue rewrites this every task step)
 ```
+
+Always-on with [workspace-continue](workspace-continue.md): every phase and every task step keeps these files current (plan ticks, honest Impact on SPEC.md; human docs on Close-out).
 
 `0042` is the GitHub issue number, zero-padded. With `--local`, it is the next free number instead. Branch: `feat/0042-dark-mode` (the prefix is the change's `--type`).
 
