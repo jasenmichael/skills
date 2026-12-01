@@ -47,11 +47,13 @@ mise run ci         # everything CI runs
 3. **Plan** → write `plan.md`: phases of small tasks. Every task line carries tags, `skills:` and `review:` (see Skill routing).
 4. **Build** → one task at a time on the change's branch. One commit per task. Keep the draft PR's title and body current.
 5. **Verify / Review** → run the task's `verify:` command and `review:` skills before ticking it.
-6. **Ship** → squash-merge the PR. Merge the spec into `SPEC.md`, add ADRs for lasting decisions, archive the change. Release when due.
+6. **Ship** → squash-merge the PR. Merge the spec into `SPEC.md`, update human docs, add ADRs for lasting decisions, archive the change. Release when due.
+
+**Session continuity:** every agent session starts by reading the change's `status.md` and ends by rewriting it (`workspace-continue`). Chat is not the handoff. Do not claim ready/merge/release without an accurate `status.md` and a clean Close-out.
 
 **Hotfix** (urgent, small, not part of a change): branch `hotfix/<slug>` from `main`, fix with a test, PR to `main`. After it merges, sync every open PR with `main`.
 
-Skills: `workspace-changes` (files), `workspace-git` (branches, commits, PRs, hotfixes), `workspace-release` (versions).
+Skills: `workspace-continue` (handoff), `workspace-changes` (files), `workspace-git` (branches, commits, PRs, hotfixes), `workspace-release` (versions).
 
 ## Rules
 

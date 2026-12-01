@@ -24,7 +24,7 @@
         },
         {
           "repo": "jasenmichael/skills",
-          "skills": ["workspace-init", "workspace-adopt", "workspace-skills", "workspace-changes", "workspace-git", "workspace-release"]
+          "skills": ["workspace-init", "workspace-adopt", "workspace-skills", "workspace-changes", "workspace-continue", "workspace-git", "workspace-release"]
         }
       ]
     },
@@ -102,6 +102,7 @@
     "workspace-adopt": { "source": "jasenmichael/skills", "phase": "meta", "use": "Migrate an existing repo to this layout (report first)" },
     "workspace-skills": { "source": "jasenmichael/skills", "phase": "meta", "use": "Install, update and link this project's skills" },
     "workspace-changes": { "source": "jasenmichael/skills", "phase": "define", "use": "Where specs, plans, tasks, ADRs and backlog live; task tags" },
+    "workspace-continue": { "source": "jasenmichael/skills", "phase": "meta", "use": "Session start/end: status.md so the next agent can continue" },
     "workspace-git": { "source": "jasenmichael/skills", "phase": "build", "use": "Branches, task commits, PRs, hotfixes, syncing PRs" },
     "workspace-release": { "source": "jasenmichael/skills", "phase": "ship", "use": "VERSION, changelog cut, tags, publishing" },
 
@@ -144,7 +145,8 @@
     "infra": { "description": "CI, build, deploy, docker.", "load": ["ci-cd-and-automation"], "review": ["code-review-and-quality"] }
   },
   "precedence": [
-    "workspace-* skills decide paths, branches, commits, PRs, changelog and versions. Where another skill says where to write a file or how to branch, follow workspace-*.",
+    "workspace-continue owns session continuity: read and rewrite the change's status.md so the next agent continues without the chat. Never claim done, ready, merge, or release without an accurate status.md.",
+    "workspace-* skills decide paths, branches, commits, PRs, changelog and versions. Where another skill says where to write a file or how to branch, follow workspace-*. Do not invent a parallel workflow when the user says just fix it or ship it — open or resume a change first.",
     "addyosmani/agent-skills decide method: how to specify, plan, build, test, review and ship.",
     "better-* skills decide UI specifics; better-accessibility wins over accessibility-engineering on UI details.",
     "shadcn / shadcn-vue decide component APIs and composition; better-* decide how the result looks, reads and behaves."

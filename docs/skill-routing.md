@@ -25,9 +25,9 @@ Only linked skills are visible to agents in the project, so a CLI project never 
 
 | Phase | Command | Skills | Output |
 |---|---|---|---|
-| Define | /spec | `interview-me`, `idea-refine`, `spec-driven-development`, `workspace-changes` | changes/…/spec.md |
-| Plan | /plan | `planning-and-task-breakdown` · paths/git: `workspace-changes` | changes/…/plan.md |
-| Build | /build | `incremental-implementation`, `test-driven-development`, `workspace-git` | commits, draft PR |
+| Define | /spec | `interview-me`, `idea-refine`, `spec-driven-development` · paths/git: `workspace-continue`, `workspace-changes` | changes/…/spec.md |
+| Plan | /plan | `planning-and-task-breakdown` · paths/git: `workspace-continue`, `workspace-changes` | changes/…/plan.md |
+| Build | /build | `incremental-implementation`, `test-driven-development` · paths/git: `workspace-continue`, `workspace-git` | commits, draft PR, status.md |
 | … | | | |
 
 **Task tags:** what to load while building a task with a tag, and what to run before ticking it.
@@ -39,7 +39,7 @@ Only linked skills are visible to agents in the project, so a CLI project never 
 | `[security]` | touches auth, input, secrets, permissions | `security-and-hardening` | `security-and-hardening` |
 | … | | | |
 
-**Precedence:** what wins when two skills disagree. workspace-* decides paths, branches, commits and versions; addyosmani decides method; `better-*` decides UI details; shadcn decides component APIs.
+**Precedence:** what wins when two skills disagree. `workspace-continue` owns session handoff (`status.md`); other workspace-* skills decide paths, branches, commits and versions; addyosmani decides method; `better-*` decides UI details; shadcn decides component APIs.
 
 ## 3. The plan binds skills to each task
 

@@ -21,8 +21,9 @@ The skills CLI installs skills one folder at a time, so each skill carries its o
 
 | File | Copies in |
 |---|---|
-| `scripts/lib.mjs` | all six skills |
+| `scripts/lib.mjs` | workspace-init, workspace-adopt, workspace-changes, workspace-git, workspace-release, workspace-skills |
 | `scripts/change.mjs` | workspace-init, workspace-adopt, workspace-changes, workspace-git |
+| `templates/.../status.md` | workspace-changes, and `templates/project/dot-agents/docs/templates/` in workspace-init and workspace-adopt |
 | `scripts/skills-sync.mjs`, `scripts/catalog.json` | workspace-init, workspace-adopt, workspace-skills |
 | `scripts/release.mjs`, `scripts/version-sync.mjs` | workspace-init, workspace-adopt, workspace-release |
 | `scripts/pr-body.mjs` | workspace-init, workspace-adopt, workspace-git |

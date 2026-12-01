@@ -1,11 +1,11 @@
 ---
 name: workspace-changes
-description: Where and how to write specs, plans, tasks, ADRs and backlog items in a workspace repo (.agents/docs/), including the task line format with tags, skills and reviews that tells agents which skills to load for each task, and closing out a shipped change into SPEC.md. Use when specifying, planning or breaking down an idea, feature or issue, recording an architecture decision, adding to the backlog, checking progress on a change, or finishing one. Works alongside spec-driven-development and planning-and-task-breakdown, which supply the method; this skill supplies the files.
+description: Where and how to write specs, plans, tasks, status handoffs, ADRs and backlog items in a workspace repo (.agents/docs/), including the task line format with tags, skills and reviews that tells agents which skills to load for each task, and closing out a shipped change into SPEC.md and human docs. Use when specifying, planning or breaking down an idea, feature or issue, recording an architecture decision, adding to the backlog, checking progress on a change, finishing one, or when product work has no change folder yet — open a change before coding. Works alongside spec-driven-development and planning-and-task-breakdown (method) and workspace-continue (session handoff); this skill supplies the files.
 ---
 
 # workspace-changes
 
-Every change in flight has one folder: `.agents/docs/changes/<id>-<slug>/` with `spec.md` and `plan.md`. `<id>` is the GitHub issue number, zero-padded to four digits. Tasks are the checkboxes in `plan.md`; there is no separate task file.
+Every change in flight has one folder: `.agents/docs/changes/<id>-<slug>/` with `spec.md`, `plan.md`, and `status.md`. `<id>` is the GitHub issue number, zero-padded to four digits. Tasks are the checkboxes in `plan.md`; there is no separate task file. Agents keep `status.md` current via `workspace-continue`.
 
 Run the scripts from the project: `node scripts/workspace/change.mjs …` (this skill's `scripts/` has the same file if the project has none yet).
 
@@ -63,8 +63,10 @@ Ideas that are not ready go in `.agents/docs/backlog.md`, one line each: `- <ide
 When the PR is merged or about to be:
 
 1. Merge the spec into **SPEC.md**: update the sections named in **Impact on SPEC.md** so SPEC.md describes the product as it now is. Describe behavior; leave history to the changelog and the archived spec.
-2. Set the spec's `Status: Shipped`; set any ADRs from this change to `Accepted`.
-3. Move the item in ROADMAP.md (Now → gone; it is in the changelog now).
-4. `node scripts/workspace/change.mjs archive <id>`
+2. Update human docs under `docs/` (and README if needed) so they match the product a stranger would use today.
+3. Set the spec's `Status: Shipped`; set any ADRs from this change to `Accepted`.
+4. Move the item in ROADMAP.md (Now → gone; it is in the changelog now).
+5. Final `status.md`: all tasks ticked, tree clean, what shipped in one line.
+6. `node scripts/workspace/change.mjs archive <id>`
 
-Do steps 1–3 in the PR's final task commit so SPEC.md and the code land together; archive in the same commit or straight after merge.
+Do steps 1–5 in the PR's final task commit so SPEC, docs and code land together; archive in the same commit or straight after merge.

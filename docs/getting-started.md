@@ -35,7 +35,7 @@ mise run ci         # what CI runs
 
 > Spec issue #1: users can switch between light and dark themes.
 
-1. **Define.** workspace-changes creates `.agents/docs/changes/0001-dark-mode/` with `spec.md` and `plan.md` from the templates; `interview-me` and `spec-driven-development` fill it. You approve it.
+1. **Define.** workspace-changes creates `.agents/docs/changes/0001-dark-mode/` with `spec.md`, `plan.md` and `status.md` from the templates; `interview-me` and `spec-driven-development` fill the spec. You approve it.
 2. **Plan.** `planning-and-task-breakdown` fills in `plan.md`. Each task names its skills:
 
    ```
@@ -46,7 +46,7 @@ mise run ci         # what CI runs
    - [ ] T3 [docs] Merge spec into SPEC.md and archive — skills: workspace-changes
    ```
 
-3. **Build.** *"Build the dark mode change."* workspace-git creates `feat/0001-dark-mode`, does T1, commits `feat(app): add semantic color tokens (T1)` with its changelog line, opens a draft PR, and continues task by task, updating the PR each time.
+3. **Build.** *"Build the dark mode change."* workspace-continue reads `status.md`; workspace-git creates `feat/0001-dark-mode`, does T1, commits `feat(app): add semantic color tokens (T1)` with its changelog line, opens a draft PR, rewrites `status.md`, and continues task by task, updating the PR each time.
 4. **Review.** Each task's `review:` skills run before it is ticked. When all are ticked and CI is green, the PR is marked ready.
 5. **Ship.** Squash-merge. The spec is already merged into `SPEC.md` by T3.
 6. **Release.** *"Release."* workspace-release computes the version from the changelog and opens the release PR; merging it tags and creates the GitHub release, and runs `mise run publish` if the project defines it.

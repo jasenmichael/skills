@@ -1,11 +1,13 @@
 ---
 name: workspace-git
-description: Git and pull request workflow for workspace repos. Covers starting or resuming work on a change's branch and draft PR, implementing plan tasks one commit each with a matching changelog line, keeping the PR title and body current, hotfixes from main, and syncing every open PR after main moves. Use when implementing or continuing a task from a plan, committing, opening or updating a PR, doing an urgent fix, or after a merge to main. Replaces generic git-workflow guidance for these repos.
+description: Git and pull request workflow for workspace repos. Covers starting or resuming work on a change's branch and draft PR, implementing plan tasks one commit each with a matching changelog line, keeping the PR title and body current, hotfixes from main, and syncing every open PR after main moves. Use when implementing or continuing a task from a plan, committing, opening or updating a PR, doing an urgent fix, after a merge to main, or when the user says just fix it, do everything, ship it, or merge on a workspace repo. Open or resume a change first; never dump commits outside a plan task. Pair with workspace-continue so status.md stays accurate for the next agent. Replaces generic git-workflow guidance for these repos.
 ---
 
 # workspace-git
 
 Settings come from `.agents/workspace.json` → `git` (defaults: `main`, squash merges, sync by merge, no task branches). Scripts are in `scripts/workspace/`.
+
+Before the first commit of a session: load `workspace-continue`, read the change's `status.md`, and confirm the open plan task. After each pushed task and before you stop: rewrite `status.md`.
 
 ## Rules
 
@@ -61,7 +63,9 @@ git fetch --prune origin
 
    `pr-body.mjs` suggests a title (`.title`); edit it so it describes the whole change with a scope.
 
-9. When every task is ticked and CI is green: `gh pr ready <n>` and tell the user it is ready for review or merge.
+9. Rewrite the change's `status.md` (`workspace-continue`) so the next agent knows the open task, what works, and what is next.
+
+10. When every task is ticked (including Close-out docs/SPEC), CI is green, and `status.md` says so: `gh pr ready <n>` and tell the user it is ready for review or merge.
 
 **Parallel agents on one change** (`git.taskBranches: true`): each agent works in its own worktree on `<branch>--T3`, branched from the change branch (`git worktree add ../<repo>-T3 -b <branch>--T3 <branch>`), and merges back into the change branch when the task is done. The change branch keeps the single PR.
 

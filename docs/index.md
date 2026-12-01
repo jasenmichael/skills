@@ -22,6 +22,7 @@ Agent skills that give every repository the same layout and every change the sam
 | workspace-adopt | [Migrate an existing repo](skills/workspace-adopt.md) |
 | workspace-skills | [Install, update and link skills](skills/workspace-skills.md) |
 | workspace-changes | [Specs, plans, tasks, ADRs, backlog](skills/workspace-changes.md) |
+| workspace-continue | [Session handoff via status.md](skills/workspace-continue.md) |
 | workspace-git | [Commits, PRs, hotfixes, syncing](skills/workspace-git.md) |
 | workspace-release | [Versions, changelog, publishing](skills/workspace-release.md) |
 

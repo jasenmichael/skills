@@ -33,6 +33,14 @@ Run `mise run doctor` (or `node scripts/workspace/doctor.mjs --json`). Every fin
 
 **Skills changed under me**: the store is shared by all projects on the machine. `skills-sync.mjs status` shows drift against this project's lock; `link` accepts the current versions and updates the lock.
 
+## Continuity
+
+**Next agent re-asks what we were doing**: the previous session did not rewrite `status.md`. Open the change folder, fill Now / Next / Do not redo ([workspace-continue](skills/workspace-continue.md)), then continue from the open plan task.
+
+**Agent dumped a huge commit with no change folder**: stop. `change.mjs new` (or resume an existing change), split work into plan tasks, and keep commits one-task-each ([workspace-git](skills/workspace-git.md)).
+
+**Claimed ready but docs/SPEC lag**: Close-out was skipped. Finish the `[docs]` Close-out task before merge.
+
 ## Git and PRs
 
 **CHANGELOG.md still conflicts**: the union merge only applies to local merges and rebases. Sync with `git merge origin/main` locally instead of GitHub's "Update branch" button. After a union merge, check for duplicated lines.

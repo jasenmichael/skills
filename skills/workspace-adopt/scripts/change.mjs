@@ -4,11 +4,13 @@
 //   node change.mjs new <slug> --issue <n> [--title "…"] [--type feat|fix|chore|docs|refactor|perf]
 //   node change.mjs new <slug> --local [--title "…"]      no GitHub issue (id = next free number)
 //   node change.mjs list [--all]                          in-flight changes (with --all, archived too)
-//   node change.mjs show <id>                             spec/plan paths, branch, task progress
+//   node change.mjs show <id>                             spec/plan/status paths, branch, task progress
 //   node change.mjs tasks <id> [--open]                   parsed plan tasks (tags, skills, review)
 //   node change.mjs tick <id> <T#> [--undo] [--dry-run]   check (or uncheck) a task in plan.md
 //   node change.mjs archive <id> [--dry-run]              move a shipped change to changes/archive/
 //   node change.mjs adr "<title>" [--status Proposed]     create the next ADR
+//
+// new also seeds status.md (workspace-continue handoff). Agents rewrite it every session.
 //
 // <id> may be 42, 0042, 0042-dark-mode or dark-mode. Templates come from .agents/docs/templates/
 // (project-owned, editable), falling back to the templates shipped with this script.
@@ -89,6 +91,7 @@ export function newChange(root, slugArg, { issue, local, title, type = 'feat', d
   const plan = new Plan(root, { dryRun });
   plan.write(path.join(dir, 'spec.md'), render(template(root, 'spec.md'), vars));
   plan.write(path.join(dir, 'plan.md'), render(template(root, 'plan.md'), vars));
+  plan.write(path.join(dir, 'status.md'), render(template(root, 'status.md'), vars));
   return { ...vars, dir: path.relative(root, dir), ops: plan.ops };
 }
 
@@ -136,7 +139,7 @@ export async function cli(argv) {
   switch (cmd) {
     case 'new': {
       const r = newChange(root, a1, { issue: args.issue, local: args.local, title: args.title, type: args.type, dryRun: args['dry-run'] });
-      emit(args, r, (d) => `Created ${d.dir}/{spec,plan}.md\nBranch: ${d.branch}\nNext: fill spec.md (spec-driven-development), then plan.md (planning-and-task-breakdown).`);
+      emit(args, r, (d) => `Created ${d.dir}/{spec,plan,status}.md\nBranch: ${d.branch}\nNext: fill spec.md (spec-driven-development), then plan.md (planning-and-task-breakdown). Keep status.md current (workspace-continue).`);
       return 0;
     }
     case 'list': {
@@ -146,7 +149,24 @@ export async function cli(argv) {
     }
     case 'show': {
       const c = resolveChange(root, a1, { archived: true });
-      emit(args, c, (d) => `${d.id}-${d.slug}: ${d.title}\nstate: ${d.state} · tasks ${d.tasks.done}/${d.tasks.total}\nspec: ${d.dir}/spec.md\nplan: ${d.dir}/plan.md\nbranch: ${d.branch || '—'}`);
+      const statusPath = path.join(c.dir, 'status.md');
+      const status = readText(path.join(root, statusPath), '');
+      const payload = { ...c, status: statusPath, statusPresent: Boolean(status) };
+      emit(args, payload, (d) => {
+        const lines = [
+          `${d.id}-${d.slug}: ${d.title}`,
+          `state: ${d.state} · tasks ${d.tasks.done}/${d.tasks.total}`,
+          `spec: ${d.dir}/spec.md`,
+          `plan: ${d.dir}/plan.md`,
+          `status: ${d.dir}/status.md${d.statusPresent ? '' : ' (missing — write one, workspace-continue)'}`,
+          `branch: ${d.branch || '—'}`,
+        ];
+        if (status) {
+          const next = /## Next\n([\s\S]*?)(?=\n## |\n*$)/.exec(status)?.[1]?.trim();
+          if (next) lines.push('', 'Next (from status.md):', next);
+        }
+        return lines.join('\n');
+      });
       return 0;
     }
     case 'tasks': {
@@ -173,7 +193,7 @@ export async function cli(argv) {
       return 0;
     }
     default:
-      throw new UserError(`Unknown command "${cmd}". Use new, list, show, tasks, tick, archive or adr.`);
+      throw new UserError(`Unknown command "${cmd}". Use new, list, show, tasks, tick, archive, or adr.`);
   }
 }
 
