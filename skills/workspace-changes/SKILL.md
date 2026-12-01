@@ -1,11 +1,13 @@
 ---
 name: workspace-changes
-description: Where and how to write specs, plans, tasks, status handoffs, ADRs and backlog items in a workspace repo (.agents/docs/), including the task line format with tags, skills and reviews that tells agents which skills to load for each task, and closing out a shipped change into SPEC.md and human docs. Use when specifying, planning or breaking down an idea, feature or issue, recording an architecture decision, adding to the backlog, checking progress on a change, finishing one, or when product work has no change folder yet — open a change before coding. Works alongside spec-driven-development and planning-and-task-breakdown (method) and workspace-continue (session handoff); this skill supplies the files.
+description: Where and how to write specs, plans, tasks, status handoffs, ADRs and backlog items in a workspace repo (.agents/docs/), including the task line format with tags, skills and reviews that tells agents which skills to load for each task, and closing out a shipped change into SPEC.md and human docs. Always-on with workspace-continue for every phase and every task step — keep change docs current in the same step as the work. Use when specifying, planning or breaking down an idea, feature or issue, recording an architecture decision, adding to the backlog, checking progress on a change, finishing one, or when product work has no change folder yet — open a change before coding. Works alongside spec-driven-development and planning-and-task-breakdown (method) and workspace-continue (handoff); this skill supplies the files.
 ---
 
 # workspace-changes
 
-Every change in flight has one folder: `.agents/docs/changes/<id>-<slug>/` with `spec.md`, `plan.md`, and `status.md`. `<id>` is the GitHub issue number, zero-padded to four digits. Tasks are the checkboxes in `plan.md`; there is no separate task file. Agents keep `status.md` current via `workspace-continue`.
+Every change in flight has one folder: `.agents/docs/changes/<id>-<slug>/` with `spec.md`, `plan.md`, and `status.md`. `<id>` is the GitHub issue number, zero-padded to four digits. Tasks are the checkboxes in `plan.md`; there is no separate task file.
+
+**Always on:** load this skill (with `workspace-continue`) for every phase and every task step. Agents keep `status.md` current via `workspace-continue`, tick `plan.md` when a task finishes, and never leave SPEC impact / Close-out human docs for "later".
 
 Run the scripts from the project: `node scripts/workspace/change.mjs …` (this skill's `scripts/` has the same file if the project has none yet).
 
@@ -39,10 +41,12 @@ Check the plan reads back correctly: `node scripts/workspace/change.mjs tasks <i
 ## During the build
 
 - Next open task: `node scripts/workspace/change.mjs tasks <id> --open`
+- Each step: Always-on workspace skills + the task's `skills:` / `review:` / `verify:` (see AGENTS.md Always-on). Do not skip workspace skills because a method skill is loaded.
 - Tick it, in the same commit as the work: `node scripts/workspace/change.mjs tick <id> T3`
+- Same step: rewrite `status.md` (`workspace-continue`); CHANGELOG if user-facing; refresh PR body after push.
 - Progress across changes: `node scripts/workspace/change.mjs list`
 
-Branching, commits and PRs are workspace-git's job.
+Branching, commits and PRs are workspace-git's job. Always-on workspace skills do not need repeating on every plan `skills:` line — AGENTS.md Always-on covers them.
 
 ## Decisions: ADRs
 

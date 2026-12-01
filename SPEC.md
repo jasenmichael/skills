@@ -10,7 +10,7 @@ A collection of agent skills, installed with `npx skills add jasenmichael/skills
 
 - **A developer starting a project** wants a repo that is ready for agents and people on the first commit, without assembling conventions by hand.
 - **A developer with existing repos** wants to bring them to the same standard without breaking them, and to see the full cost before anything changes.
-- **A coding agent** needs clear answers to five questions: where does this file go, how do I branch and commit, which skills apply to this task, when is a task done, and how does the next agent continue without the chat.
+- **A coding agent** needs clear answers to five questions: where does this file go, how do I branch and commit, which skills apply to this task (including always-on workspace skills every step), when is a task done, and how does the next agent continue without the chat.
 
 ## The layout the skills produce
 
@@ -39,17 +39,17 @@ A collection of agent skills, installed with `npx skills add jasenmichael/skills
 
 ### workspace-changes
 
-- Behavior: one folder per change in `.agents/docs/changes/<issue>-<slug>/` with `spec.md`, `plan.md` and `status.md`. Tasks are plan checkboxes in a fixed line format that carries tags, `skills:`, `review:`, `verify:` and `depends:`. ADRs go in `.agents/docs/adrs/`, ideas in `.agents/docs/backlog.md`.
-- Rule: a shipped spec is merged into the project's SPEC.md, human docs are updated, and the folder is archived.
+- Behavior: one folder per change in `.agents/docs/changes/<issue>-<slug>/` with `spec.md`, `plan.md` and `status.md`. Tasks are plan checkboxes in a fixed line format that carries tags, `skills:`, `review:`, `verify:` and `depends:`. ADRs go in `.agents/docs/adrs/`, ideas in `.agents/docs/backlog.md`. Always-on with workspace-continue for every phase and every task step.
+- Rule: keep change docs current in the same step as the work (plan ticks, honest Impact on SPEC.md). A shipped spec is merged into the project's SPEC.md, human docs are updated, and the folder is archived.
 
 ### workspace-continue
 
-- Behavior: every agent session on a workspace repo starts by reading the active change's `status.md` and ends by rewriting it (what works, what is next, what not to redo). Claiming done, ready, merge or release without an accurate `status.md` is a failure.
+- Behavior: always-on for every phase and every step of every plan task. Every session starts by reading the active change's `status.md`; every meaningful step and every stop rewrites it (what works, what is next, what not to redo). Claiming done, ready, merge or release without an accurate `status.md` is a failure.
 - Rule: chat is not the handoff; the change folder is. Product work without a change folder is not allowed (hotfixes excepted).
 
 ### workspace-git
 
-- Behavior: a branch and draft PR per change; one Conventional Commit per task, with its changelog line in the same commit; PR title and body regenerated from the spec, plan and changelog; hotfix branches from main; every open PR synced after main moves. "Just fix/ship it" still goes through a change (or hotfix), not a dump commit.
+- Behavior: a branch and draft PR per change; one Conventional Commit per task, with its changelog line in the same commit; PR title and body regenerated from the spec, plan and changelog; status.md refreshed after every pushed task; hotfix branches from main; every open PR synced after main moves. "Just fix/ship it" still goes through a change (or hotfix), not a dump commit. Always-on with workspace-continue for build/verify/review steps.
 - Rule: squash merges; the PR title becomes the commit on main. Never rewrite main or force-push someone else's branch.
 
 ### workspace-release
@@ -59,9 +59,11 @@ A collection of agent skills, installed with `npx skills add jasenmichael/skills
 ## Skill routing
 
 - Profiles (`core`, `ui`, `react`, `vue`, `api`, `extras`) decide which skills a project links.
-- AGENTS.md carries a generated table: phase → skills, task tag → skills to load and reviews to run, plus precedence rules for overlapping skills. Every phase lists `workspace-continue` when it is installed.
-- Each plan task names its skills and reviews; agents building the task follow the task line.
-- Precedence puts `workspace-continue` and other `workspace-*` ahead of method skills when paths, handoff or shipping claims conflict.
+- AGENTS.md carries a generated **Always on** block (when workspace skills are installed), then phase → skills, task tag → skills to load and reviews to run, plus precedence rules for overlapping skills. Every phase lists `workspace-continue` and `workspace-changes` when installed; build/verify/review also list `workspace-git`; ship lists `workspace-release`.
+- Always-on means: for every plan task and every step inside it, load the workspace skills and update workspace docs in the same step (`status.md`, plan tick, CHANGELOG when user-facing, SPEC/human docs on Close-out). Method/UI skills on the task line do not replace Always-on.
+- Each plan task names its method/UI skills and reviews; agents building the task follow the task line **and** Always-on. Workspace skills need not be repeated on every `skills:` line.
+- Precedence puts Always-on / `workspace-continue` and other `workspace-*` ahead of method skills when paths, handoff, docs currency or shipping claims conflict.
+- After a global skills reinstall or collection update, each project runs `mise run setup` (or `skills-sync` sync/link + routing) so links, lock and AGENTS.md Always-on match.
 - The collection works with addyosmani/agent-skills (method), jakubkrehel/skills (interface quality) and shadcn/ui or shadcn-vue (components). It routes to them; it does not replace them.
 
 ## Constraints

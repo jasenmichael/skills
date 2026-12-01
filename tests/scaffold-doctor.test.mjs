@@ -40,6 +40,20 @@ test('a scaffolded repo passes doctor with no errors', () => {
   assert.ok(fs.existsSync(path.join(root, 'scripts', 'workspace', 'doctor.mjs')));
 });
 
+test('routing Always-on lists workspace skills on every phase with docs-every-step rules', () => {
+  const root = scaffolded();
+  const agents = read(root, 'AGENTS.md');
+  assert.match(agents, /### Always on \(every phase, every task step\)/);
+  assert.match(agents, /Update workspace docs in the \*\*same\*\* step/);
+  const phaseLines = agents.split('\n').filter((l) => l.startsWith('| ') && l.includes('paths/git:'));
+  assert.ok(phaseLines.length >= 6, `expected a paths/git line per phase, got ${phaseLines.length}`);
+  for (const line of phaseLines) {
+    assert.match(line, /`workspace-continue`/);
+    assert.match(line, /`workspace-changes`/);
+  }
+  assert.match(agents, /Always-on: when this project has workspace skills installed/);
+});
+
 test('apply is idempotent and never overwrites', () => {
   const root = scaffolded();
   write(path.join(root, 'SPEC.md'), 'mine\n');

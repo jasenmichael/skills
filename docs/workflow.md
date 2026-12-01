@@ -49,14 +49,14 @@ Tags decide the skills ([how](skill-routing.md)). The last phase is always Close
 
 ### Build (`/build`)
 
-Every session starts with [workspace-continue](skills/workspace-continue.md): read `status.md`, then the open task. For each task, workspace-git:
+[workspace-continue](skills/workspace-continue.md) is **always on**: every session starts by reading `status.md`, and **every task step** rewrites it. Load Always-on workspace skills plus the task's method/UI skills. For each task, workspace-git:
 
 1. syncs the change branch with `main`;
-2. loads the task's `skills:`, implements it, runs `verify:` and `mise run test`;
+2. loads Always-on + the task's `skills:`, implements it, runs `verify:` and `mise run test`;
 3. runs the task's `review:` skills and fixes what they find;
 4. adds the changelog line, ticks the task, and commits once: `feat(app): add theme toggle (T2)`;
 5. pushes and regenerates the PR title and body (`pr-body.mjs`);
-6. rewrites `status.md` so the next agent can continue without the chat.
+6. rewrites `status.md` (and keeps SPEC impact / Close-out docs honest) so the next agent can continue without the chat.
 
 ### Verify (`/test`) and review (`/review`)
 

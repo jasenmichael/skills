@@ -46,6 +46,18 @@ node S/skills-sync.mjs sync        # install missing at the locked commit → li
 
 The store is shared by every project on the machine. Updating it moves every project to the new version; other projects show **drift** in `status` until their lock is updated with `link`.
 
+### After a global reinstall or collection update
+
+`npx skills add jasenmichael/skills -g` (or `npx skills update -g`) refreshes the collection in agent skill paths. **Each project still needs a local sync** so links, lock, and the AGENTS.md Always-on / routing block match the new skills:
+
+```sh
+cd <project>
+mise run setup    # = node scripts/workspace/skills-sync.mjs sync
+# or, after store already updated: node scripts/workspace/skills-sync.mjs link && node scripts/workspace/skills-sync.mjs routing --write
+```
+
+If `workspace-continue` (or another core workspace skill) is missing from `.agents/workspace.json` → `skills.sources`, add it under the `jasenmichael/skills` core source, then `mise run setup`. Commit the lock (and AGENTS.md routing) when they change.
+
 ## Add a source or skill
 
 Edit `.agents/workspace.json` → `skills.sources`:
