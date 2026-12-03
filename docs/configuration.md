@@ -57,10 +57,18 @@ One file configures the workspace. `scaffold.mjs config` writes it; after that, 
 
 | Field | Default | Meaning |
 |---|---|---|
-| `main` | `main` | default branch |
-| `merge` | `squash` | how PRs land; the PR title becomes the commit |
-| `sync` | `merge` | how branches catch up with main: `merge` (no force-push) or `rebase` |
-| `taskBranches` | `false` | `true` when several agents work one change in parallel: each task gets a branch and worktree off the change branch |
+| `main` | `main` | INTEGRATION branch. Change branches fork from it and draft pull requests target it. Default `main` means trunk is the lane. Set to `development` (or another long-lived branch) to keep a lane that ships to release `main` only as an explicit step. The key name stays `main`. There is no `git.release` key. |
+| `merge` | `squash` | how pull requests land; the pull request title becomes the squash commit on that pull request's base |
+| `sync` | `merge` | how a branch catches up with its base (INTEGRATION, or `main` for a release pull request): `merge` (no force-push) or `rebase` |
+| `taskBranches` | `false` | `true` when several agents work one change in parallel: each task gets a branch and worktree off the change branch, then merges back. The change pull request still targets INTEGRATION |
+
+Founder apps that integrate on `development` set the lane in that app's `.agents/workspace.json`:
+
+```json
+"git": { "main": "development", "merge": "squash", "sync": "merge", "taskBranches": false }
+```
+
+Hotfixes, the ship pull request, and release pull requests still target `main`. If production is not `main`, the agent asks before those.
 
 ## `changelog`
 

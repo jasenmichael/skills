@@ -49,8 +49,8 @@ A collection of agent skills, installed with `npx skills add jasenmichael/skills
 
 ### workspace-git
 
-- Behavior: a branch and draft PR per change; one Conventional Commit per task, with its changelog line in the same commit; PR title and body regenerated from the spec, plan and changelog; status.md refreshed after every pushed task; hotfix branches from main; every open PR synced after main moves. "Just fix/ship it" still goes through a change (or hotfix), not a dump commit. Always-on with workspace-continue for build/verify/review steps.
-- Rule: squash merges; the PR title becomes the commit on main. Never rewrite main or force-push someone else's branch.
+- Behavior: INTEGRATION is `git.main` (default `main`). At job start, if the current branch is that lane, stay on it; if another long-lived branch disagrees with the config, ask. Change branches fork from INTEGRATION and the draft pull request targets it. Push, opening or retargeting a GitHub pull request, and merging to release `main` each wait for a short yes unless that action was already asked for. Landing on `main` is an explicit ship step (one pull request from INTEGRATION into `main` when they differ). Hotfixes and release pull requests still target `main`; if production is not `main`, ask first. One Conventional Commit per task, with its changelog line in the same commit; PR title and body regenerated from the spec, plan and changelog; status.md refreshed after every pushed task; parallel agents use task branches off the change branch, then that branch merges into INTEGRATION; every open pull request synced after its base moves. "Just fix/ship it" still goes through a change (or hotfix), not a dump commit, and does not by itself merge INTEGRATION into `main` when those differ. Always-on with workspace-continue for build/verify/review steps.
+- Rule: squash merges; the PR title becomes the commit on the pull request's base. Never rewrite INTEGRATION or `main`, or force-push someone else's branch. Never merge into `main` without an explicit go-ahead. There is no `git.release` key.
 
 ### workspace-release
 

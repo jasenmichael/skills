@@ -9,7 +9,7 @@
   /spec          /plan         /build        /test        /review       /ship
 ```
 
-The method for each phase comes from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills). These skills add *where* each phase writes, *how* work reaches `main`, and *which* skills each task uses.
+The method for each phase comes from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills). These skills add *where* each phase writes, *how* work reaches INTEGRATION (`git.main`, default `main`), and *which* skills each task uses. Landing on release `main` is a separate ship step when that branch is not the lane.
 
 ## Where everything is
 
@@ -20,7 +20,7 @@ The method for each phase comes from [addyosmani/agent-skills](https://github.co
 | Plan and tasks | `.agents/docs/changes/<issue>-<slug>/plan.md` | `change.mjs new` (from the template), filled in by the agent |
 | Session handoff | `.agents/docs/changes/<issue>-<slug>/status.md` | `change.mjs new` seeds it; agents rewrite it (`workspace-continue`) |
 | Decision | `.agents/docs/adrs/NNNN-title.md` | `change.mjs adr` |
-| Work | branch `<type>/<issue>-<slug>` (e.g. `feat/0042-dark-mode`), one draft PR | workspace-git |
+| Work | branch `<type>/<issue>-<slug>` (e.g. `feat/0042-dark-mode`) off INTEGRATION, one draft PR into that branch | workspace-git |
 | What shipped | `CHANGELOG.md`, in the same commit as the change | workspace-git |
 | The product today | `SPEC.md` and `docs/`, updated when a change ships | workspace-changes Close-out |
 | Version | `VERSION` | workspace-release |
@@ -51,11 +51,11 @@ Tags decide the skills ([how](skill-routing.md)). The last phase is always Close
 
 [workspace-continue](skills/workspace-continue.md) is **always on**: every session starts by reading `status.md`, and **every task step** rewrites it. Load Always-on workspace skills plus the task's method/UI skills. For each task, workspace-git:
 
-1. syncs the change branch with `main`;
+1. syncs the change branch with INTEGRATION (`git.main`);
 2. loads Always-on + the task's `skills:`, implements it, runs `verify:` and `mise run test`;
 3. runs the task's `review:` skills and fixes what they find;
 4. adds the changelog line, ticks the task, and commits once: `feat(app): add theme toggle (T2)`;
-5. pushes and regenerates the PR title and body (`pr-body.mjs`);
+5. asks before pushing, then pushes and regenerates the PR title and body (`pr-body.mjs`) against INTEGRATION;
 6. rewrites `status.md` (and keeps SPEC impact / Close-out docs honest) so the next agent can continue without the chat.
 
 ### Verify (`/test`) and review (`/review`)
@@ -64,7 +64,7 @@ Per task, as above. The PR is marked ready when every task is ticked (including 
 
 ### Ship (`/ship`)
 
-Squash-merge, with your go-ahead. The PR title becomes the commit on `main` (a Conventional Commit), and the PR body becomes its description (workspace-init sets this up when it configures the GitHub repo). The Close-out task has already merged the spec into `SPEC.md` and updated human docs; the change folder moves to `changes/archive/`. Then every other open PR is synced with `main`.
+Squash-merge into INTEGRATION, with your go-ahead. The pull request title becomes that squash commit (a Conventional Commit), and the body becomes its description (workspace-init sets this up when it configures the GitHub repo). If INTEGRATION is not `main`, landing on `main` is a later pull request from the lane into `main`, opened only when you ask. The Close-out task has already merged the spec into `SPEC.md` and updated human docs; the change folder moves to `changes/archive/`. Then every other open pull request is synced with its base.
 
 Release when it makes sense, not on every merge: [workspace-release](skills/workspace-release.md).
 
@@ -78,9 +78,9 @@ main ──●─────────────●──── (squash: fi
          hotfix/empty-token
 ```
 
-1. `hotfix/<slug>` from `main`; a failing test first, then the fix.
-2. A `Fixed` or `Security` changelog line; commit `fix(<scope>): …`; PR labelled `hotfix`.
-3. After merge: sync every open PR with `main` and fix anything the hotfix broke in them; offer a patch release.
+1. `hotfix/<slug>` from `main`; a failing test first, then the fix. If the production branch is not `main`, ask before starting.
+2. A `Fixed` or `Security` changelog line; commit `fix(<scope>): …`; pull request labelled `hotfix`, base `main`.
+3. After merge: if INTEGRATION is not `main`, merge `main` into it. Sync every open pull request with its base and fix anything the hotfix broke in them; offer a patch release.
 
 ## Commits and the changelog
 

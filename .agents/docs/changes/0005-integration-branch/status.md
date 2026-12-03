@@ -5,14 +5,14 @@ Branch: `feat/0005-integration-branch`
 PR: none
 
 ## Now
-- Open task: T3
-- Done this session: pr-body defaults to origin/<git.main>
-- Works: change.test.mjs covers development vs an explicit --base
+- Open task: T4
+- Done this session: skill, SPEC, schema, workflow, configuration, and release notes
+- Works: `node --test "tests/*.test.mjs"` — 35 passed. Shared script copies match.
 - Broken / unknown: —
-- Tree: pr-body copies and the new test
+- Tree: T3 docs are in this commit
 
 ## Next
-1. Document INTEGRATION in the skill, SPEC, schema, and workflow
+1. Commit T3, push, and open the draft pull request into main (this repo's lane)
 2. Blockers or human decisions: none. Release stays `main`. No `git.release`.
 
 ## Founder

@@ -46,9 +46,9 @@ mise run ci         # what CI runs
    - [ ] T3 [docs] Merge spec into SPEC.md and archive — skills: workspace-changes
    ```
 
-3. **Build.** *"Build the dark mode change."* workspace-continue reads `status.md`; workspace-git creates `feat/0001-dark-mode`, does T1, commits `feat(app): add semantic color tokens (T1)` with its changelog line, opens a draft PR, rewrites `status.md`, and continues task by task, updating the PR each time.
-4. **Review.** Each task's `review:` skills run before it is ticked. When all are ticked and CI is green, the PR is marked ready.
-5. **Ship.** Squash-merge. The spec is already merged into `SPEC.md` by T3.
+3. **Build.** *"Build the dark mode change."* workspace-continue reads `status.md`; workspace-git creates `feat/0001-dark-mode` from INTEGRATION (`git.main`, default `main`), does T1, commits `feat(app): add semantic color tokens (T1)` with its changelog line, and rewrites `status.md`. Push and the draft pull request into INTEGRATION wait for a short yes unless you already asked. It continues task by task, updating the pull request each time.
+4. **Review.** Each task's `review:` skills run before it is ticked. When all are ticked and CI is green, the pull request is marked ready.
+5. **Ship.** Squash-merge into INTEGRATION, with your go-ahead. If that lane is not `main`, landing on `main` is a separate pull request. The spec is already merged into `SPEC.md` by T3.
 6. **Release.** *"Release."* workspace-release computes the version from the changelog and opens the release PR; merging it tags and creates the GitHub release, and runs `mise run publish` if the project defines it.
 
 ## 4. Bring an existing repo in

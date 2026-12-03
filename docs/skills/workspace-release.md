@@ -64,6 +64,7 @@ run = [
 
 ## Notes
 
+- The release pull request targets `main`, not INTEGRATION (`git.main`). If the version you want exists only on the lane, ship that lane into `main` first. If production is not `main`, ask before opening the pull request.
 - Release PRs opened by the workflow do not trigger CI with the default token; add a `RELEASE_TOKEN` secret if you want them to.
 - Tags are never moved or deleted. A bad release is fixed by the next one.
 - Prerelease versions are not automated yet.

@@ -50,7 +50,11 @@
     "git": {
       "type": "object",
       "properties": {
-        "main": { "type": "string", "default": "main" },
+        "main": {
+          "type": "string",
+          "default": "main",
+          "description": "INTEGRATION branch. Change branches fork from here and draft pull requests target it. Default main means trunk is the integration lane. Set to development (or another long-lived branch) to keep that lane; landing on release main is a separate ship step. The key name stays main. There is no git.release key."
+        },
         "merge": { "const": "squash", "default": "squash" },
         "sync": { "enum": ["merge", "rebase"], "default": "merge" },
         "taskBranches": { "type": "boolean", "default": false, "description": "One branch and worktree per task, for parallel agents" }
