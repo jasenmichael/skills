@@ -100,6 +100,35 @@ test('tick and archive honor --dry-run: report, write nothing', () => {
   assert.match(script('change.mjs', ['archive', '42', '--dry-run', '--root', root]).stdout, /^\[dry run\] Would move/);
 });
 
+test('pr-body: changelog base is origin/<git.main>, and --base overrides it', () => {
+  const root = scaffolded();
+  git(root, 'add', '-A');
+  git(root, 'commit', '-qm', 'init');
+  const cfg = path.join(root, '.agents', 'workspace.json');
+  const doc = JSON.parse(fs.readFileSync(cfg, 'utf8'));
+  doc.git = { ...doc.git, main: 'development' };
+  fs.writeFileSync(cfg, JSON.stringify(doc, null, 2) + '\n');
+  git(root, 'add', '-A');
+  git(root, 'commit', '-qm', 'set integration');
+  git(root, 'update-ref', 'refs/remotes/origin/development', 'HEAD');
+  write(path.join(root, 'CHANGELOG.md'), read(root, 'CHANGELOG.md').replace('### Added\n\n', '### Added\n\n- Export tables as CSV.\n'));
+  git(root, 'add', '-A');
+  git(root, 'commit', '-qm', 'changelog');
+  git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+
+  const r = script('pr-body.mjs', ['--root', root, '--json']);
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(r.json.base, 'origin/development');
+  assert.equal(r.json.integration, 'development');
+  assert.match(r.json.body, /- Export tables as CSV\./);
+
+  const forced = script('pr-body.mjs', ['--root', root, '--base', 'origin/main', '--json']);
+  assert.equal(forced.code, 0, forced.stderr);
+  assert.equal(forced.json.base, 'origin/main');
+  assert.equal(forced.json.integration, 'main');
+  assert.doesNotMatch(forced.json.body, /- Export tables as CSV\./);
+});
+
 test('pr-body: no "Closes #" for a --local change', () => {
   const root = scaffolded();
   git(root, 'add', '-A');

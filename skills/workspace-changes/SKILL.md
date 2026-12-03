@@ -20,7 +20,7 @@ Run the scripts from the project: `node scripts/workspace/change.mjs …` (this 
 
 ## Plan: tasks
 
-Write `plan.md` with `planning-and-task-breakdown`. Phases of small tasks; each task is one commit that leaves `main` releasable. Keep this exact line shape, because the scripts parse it:
+Write `plan.md` with `planning-and-task-breakdown`. Phases of small tasks; each task is one commit that leaves INTEGRATION (`git.main`, default `main`) releasable. Keep this exact line shape, because the scripts parse it:
 
 ```
 - [ ] T3 [ui] [a11y] Theme toggle in header (R2) — skills: shadcn-vue, better-ui, better-accessibility — review: interface-review — verify: mise run test — depends: T1

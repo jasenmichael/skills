@@ -21,8 +21,10 @@ Override with `--bump major|minor|patch` when the rules give the wrong answer, a
 
 ## Release
 
+Release pull requests target `main`, the release branch, not INTEGRATION (`git.main`). If the version you want exists only on INTEGRATION, ship that lane into `main` first (workspace-git). If the production branch is not `main`, ask before opening this pull request.
+
 1. Preview: `node scripts/workspace/release.mjs plan`. If it says nothing to release, stop.
-2. Check the Unreleased entries read well to a user: clear, in the right sections, breaking changes marked. Fix them on `main` first if needed.
+2. Check the Unreleased entries read well to a user: clear, in the right sections, breaking changes marked. Fix them on INTEGRATION first if needed.
 3. Ask the user to confirm the version.
 4. Cut it, either way:
    - **From GitHub (preferred):** `gh workflow run release.yml -f bump=auto`. The workflow opens the release PR.

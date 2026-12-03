@@ -47,7 +47,7 @@ Run `mise run doctor` (or `node scripts/workspace/doctor.mjs --json`). Every fin
 
 ## Git and PRs
 
-**CHANGELOG.md still conflicts**: the union merge only applies to local merges and rebases. Sync with `git merge origin/main` locally instead of GitHub's "Update branch" button. After a union merge, check for duplicated lines.
+**CHANGELOG.md still conflicts**: the union merge only applies to local merges and rebases. Sync with `git merge origin/<INTEGRATION>` locally (`git.main`; `origin/main` when that is the lane) instead of GitHub's "Update branch" button. After a union merge, check for duplicated lines.
 
 **PR check "Title is a Conventional Commit" fails**: rename the PR, e.g. `feat(app): add dark mode`.
 
