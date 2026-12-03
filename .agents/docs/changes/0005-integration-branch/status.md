@@ -8,7 +8,7 @@ PR: https://github.com/jasenmichael/skills/pull/6 (draft, base `main`)
 - Open task: none (T1–T4 ticked)
 - Done this session: INTEGRATION is `git.main`; ask-gates are in the skill; `pr-body.mjs` defaults to `origin/<git.main>`
 - Works: `node --test "tests/*.test.mjs"` — 35 passed. Draft PR #6 targets `main`, which is this repo's lane.
-- Broken / unknown: CI had not reported on #6 when this note was written
+- Broken / unknown: none. GitHub check `test` succeeded on `35537e6`.
 - Tree: close-out commit records the pull request
 
 ## Next
