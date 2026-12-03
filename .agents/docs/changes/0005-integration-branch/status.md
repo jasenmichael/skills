@@ -2,13 +2,13 @@
 
 Updated: 2026-12-02
 Branch: `feat/0005-integration-branch`
-PR: https://github.com/jasenmichael/skills/pull/6 (draft, base `main`)
+PR: https://github.com/jasenmichael/skills/pull/6 (ready, base `main`)
 
 ## Now
 - Open task: none (T1–T4 ticked)
 - Done this session: INTEGRATION is `git.main`; ask-gates are in the skill; `pr-body.mjs` defaults to `origin/<git.main>`
-- Works: `node --test "tests/*.test.mjs"` — 35 passed. Draft PR #6 targets `main`, which is this repo's lane.
-- Broken / unknown: none. GitHub check `test` succeeded on `35537e6`.
+- Works: `node --test "tests/*.test.mjs"` — 35 passed. PR #6 is ready for review and targets `main`, which is this repo's lane.
+- Broken / unknown: none. GitHub check `test` succeeded before this status update.
 - Tree: close-out commit records the pull request
 
 ## Next
