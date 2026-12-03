@@ -2,18 +2,18 @@
 
 Updated: 2026-12-02
 Branch: `feat/0005-integration-branch`
-PR: none
+PR: https://github.com/jasenmichael/skills/pull/6 (draft, base `main`)
 
 ## Now
-- Open task: T4
-- Done this session: skill, SPEC, schema, workflow, configuration, and release notes
-- Works: `node --test "tests/*.test.mjs"` — 35 passed. Shared script copies match.
-- Broken / unknown: —
-- Tree: T3 docs are in this commit
+- Open task: none (T1–T4 ticked)
+- Done this session: INTEGRATION is `git.main`; ask-gates are in the skill; `pr-body.mjs` defaults to `origin/<git.main>`
+- Works: `node --test "tests/*.test.mjs"` — 35 passed. Draft PR #6 targets `main`, which is this repo's lane.
+- Broken / unknown: CI had not reported on #6 when this note was written
+- Tree: close-out commit records the pull request
 
 ## Next
-1. Commit T3, push, and open the draft pull request into main (this repo's lane)
-2. Blockers or human decisions: none. Release stays `main`. No `git.release`.
+1. Watch #6 checks. Merge only with an explicit go-ahead.
+2. Blockers or human decisions: none in this pass. No `git.release` key. If a consuming app's production branch is not `main`, the agent asks before a hotfix, a ship, or a pull request whose base is `main`.
 
 ## Founder
 In a consuming app's `.agents/workspace.json`, set the integration lane with the existing key:
@@ -27,5 +27,6 @@ Change branches and draft pull requests then target `development`. Landing on `m
 ## Do not redo
 - Do not add a `git.release` field.
 - Do not retarget hotfix or workspace-release pull requests off `main`.
+- workspace-adopt still branches `chore/adopt-workspace` from `origin/main`. That was left alone on purpose.
 
 <!-- Agents: rewrite this file at every handoff. See workspace-continue. -->

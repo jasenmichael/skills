@@ -10,4 +10,4 @@ One task = one commit. A task should be reviewable in one sitting and leave the 
 ## Phase 2 — Docs
 
 - [x] T3 [docs] workspace-git skill, SPEC, schema, workflow, configuration, and the Founder note — skills: documentation-and-adrs, workspace-changes — verify: node --test "tests/*.test.mjs" — depends: T2
-- [ ] T4 [docs] Close-out: status.md handoff and draft pull request — skills: workspace-git, workspace-continue — verify: node --test "tests/*.test.mjs" — depends: T3
+- [x] T4 [docs] Close-out: status.md handoff and draft pull request — skills: workspace-git, workspace-continue — verify: node --test "tests/*.test.mjs" — depends: T3

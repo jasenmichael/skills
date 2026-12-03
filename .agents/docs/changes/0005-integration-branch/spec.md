@@ -7,9 +7,7 @@
 
 ## Summary
 
-workspace-git treats `git.main` as the INTEGRATION branch (default `main`). Change branches fork from it and draft pull requests target it. If the checkout is already on that lane, work starts there. Push, opening or retargeting a GitHub pull request, and merging to release `main` each wait for a short yes unless that action was already asked for. Landing on `main` is an explicit ship step.
-
-Founder: in a consuming app's `.agents/workspace.json`, set `"git": { "main": "development" }` (keep `merge`, `sync`, and `taskBranches` as they are). Do not add `git.release`. Hotfixes and the ship step still target `main`. If production is not `main`, the agent asks before a hotfix, a ship, or a pull request whose base is `main`.
+workspace-git treats `git.main` as the INTEGRATION branch (default `main`). Change branches fork from it and draft pull requests target it. If the checkout is already on that lane, work starts there. Push, opening or retargeting a GitHub pull request, and merging to release `main` each wait for a short yes unless that action was already asked for. Landing on `main` is an explicit ship step. Founder: in a consuming app's `.agents/workspace.json`, set `"git": { "main": "development" }` and leave `merge`, `sync`, and `taskBranches` as they are. Do not add `git.release`. Hotfixes and the ship step still target `main`. If production is not `main`, the agent asks before a hotfix, a ship, or a pull request whose base is `main`.
 
 ## Problem
 
@@ -42,11 +40,11 @@ The skill always branches from `origin/main` and opens pull requests with `--bas
 
 ## Acceptance criteria
 
-- [ ] R1: An agent can name INTEGRATION from config and from the current branch without guessing.
-- [ ] R2: Skill steps show `--base <INTEGRATION>` for change pull requests and `--base main` for hotfix and ship.
-- [ ] R3: Push, pull request, and merge-to-main each have a question to ask and a case that skips it.
-- [ ] R4: `node --test` covers a repo whose `git.main` is `development`: the delta follows `origin/development`, and `--base origin/main` overrides it.
-- [ ] R5: Schema description of `git.main` calls it the INTEGRATION branch. Docs do not tell every change to merge straight to `main` when the lane differs.
+- [x] R1: An agent can name INTEGRATION from config and from the current branch without guessing.
+- [x] R2: Skill steps show `--base <INTEGRATION>` for change pull requests and `--base main` for hotfix and ship.
+- [x] R3: Push, pull request, and merge-to-main each have a question to ask and a case that skips it.
+- [x] R4: `node --test` covers a repo whose `git.main` is `development`: the delta follows `origin/development`, and `--base origin/main` overrides it.
+- [x] R5: Schema description of `git.main` calls it the INTEGRATION branch. Docs do not tell every change to merge straight to `main` when the lane differs.
 
 ## Design notes
 
