@@ -5,14 +5,14 @@ Branch: `feat/0005-integration-branch`
 PR: none
 
 ## Now
-- Open task: T2
-- Done this session: spec, plan, and status for 0005
-- Works: change folder describes INTEGRATION as git.main
+- Open task: T3
+- Done this session: pr-body defaults to origin/<git.main>
+- Works: change.test.mjs covers development vs an explicit --base
 - Broken / unknown: —
-- Tree: spec, plan, status only
+- Tree: pr-body copies and the new test
 
 ## Next
-1. Commit T1, then make pr-body follow `git.main`
+1. Document INTEGRATION in the skill, SPEC, schema, and workflow
 2. Blockers or human decisions: none. Release stays `main`. No `git.release`.
 
 ## Founder
