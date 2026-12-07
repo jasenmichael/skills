@@ -42,7 +42,7 @@ for f in spec plan adr; do cmp workspace-changes/templates/$f.md workspace-init/
 
 ## Writing a skill
 
-- **Frontmatter:** `name` equals the folder name (lowercase kebab-case, at most 64 characters). `description` says what the skill does and when to use it ("Use when …"), at most 1024 characters, no angle brackets. The description decides when agents load the skill.
+- **Frontmatter:** `name` equals the folder name (lowercase kebab-case, at most 64 characters). `description` says what the skill does and when to use it ("Use when …"), at most 1024 characters, no angle brackets. The description decides when agents load the skill. Frontmatter must be strict YAML: the skills CLI silently skips a skill it cannot parse, so quote a value that contains `: ` or ` #` (or use `>-`). `tests/frontmatter.test.mjs` checks this.
 - **Body:** numbered steps with exact commands and a "done when". Keep `SKILL.md` under 500 lines; put detail in `references/`.
 - **Scripts:** Node 20+, zero dependencies, `--dry-run` and `--json` on every command, safe to run twice, clear errors instead of stack traces. A script finds its templates relative to its own folder.
 - **Self-contained:** anything a skill runs or reads must be inside its own folder.
@@ -53,6 +53,8 @@ for f in spec plan adr; do cmp workspace-changes/templates/$f.md workspace-init/
 ```sh
 node --test "tests/*.test.mjs"
 ```
+
+CI also installs `yaml` (the parser the skills CLI uses) so the frontmatter test parses every `SKILL.md` strictly; without it the test still runs its dependency-free checks.
 
 The tests import the scripts from `skills/workspace-init/scripts/`, which has every script. That is why the copies must match. Add a test for every script behavior you change.
 
