@@ -31,6 +31,8 @@ Run `mise run doctor` (or `node scripts/workspace/doctor.mjs --json`). Every fin
 
 **Claude Code does not see project skills**: `.claude/skills` must be a symlink to `../.agents/skills`. On Windows, enable Developer Mode (or run git with `core.symlinks=true`) before cloning so symlinks are created as links.
 
+**`npx skills add` / `update` skips a skill with "YAML parse error"**: its `SKILL.md` frontmatter is not strict YAML, usually an unquoted `description:` containing `: `. Quote the value (or use `description: >-`). In this collection `tests/frontmatter.test.mjs` catches it in CI.
+
 **Skills changed under me**: the store is shared by all projects on the machine. `skills-sync.mjs status` shows drift against this project's lock; `link` accepts the current versions and updates the lock.
 
 ## Continuity

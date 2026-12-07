@@ -1,6 +1,6 @@
 ---
 name: workspace-release
-description: Release a workspace repo. VERSION is the single source of truth: the bump is computed from CHANGELOG.md's Unreleased section, the changelog is cut into a dated release, VERSION is written into every package manifest, and merging the release PR tags it, creates the GitHub release and runs the publish task. Use when the user wants to release, cut or prepare a version, bump the version, publish packages, or set up publishing.
+description: "Release a workspace repo. VERSION is the single source of truth: the bump is computed from CHANGELOG.md's Unreleased section, the changelog is cut into a dated release, VERSION is written into every package manifest, and merging the release PR tags it, creates the GitHub release and runs the publish task. Use when the user wants to release, cut or prepare a version, bump the version, publish packages, or set up publishing."
 ---
 
 # workspace-release
